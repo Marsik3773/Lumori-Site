@@ -78,7 +78,7 @@
         : "Поддерживаемые версии 1.21.11–26.3. Основная версия сервера 26.3.";
       $("#play-java-steps").hidden = bedrock;
       $("#play-bedrock-steps").hidden = !bedrock;
-      $("#play-copy-port").hidden = !bedrock;
+      $("#play-port-field").hidden = !bedrock;
       playCopyStatus.textContent = "";
       editions.hidden = true;
       playGuide.hidden = false;
