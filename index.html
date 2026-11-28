@@ -10,7 +10,7 @@
 <link href="assets/site/lumori-planet.png" rel="icon"/>
 <link as="image" href="assets/site/lumori-hero.png" media="(min-width: 921px)" rel="preload"/>
 <link as="image" href="assets/site/mobile/lumori-hero.webp" media="(max-width: 920px)" rel="preload"/>
-<link href="styles.css?v=lumori-footer-2" rel="stylesheet"/>
+<link href="styles.css?v=lumori-steps-2" rel="stylesheet"/>
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg"></div>
@@ -726,15 +726,15 @@
 </section>
 </div>
 <div class="play-step-nav">
-<button class="play-nav-button" id="play-prev" type="button" aria-label="Предыдущий шаг">←</button>
+<button class="play-nav-button" id="play-prev" type="button" aria-label="Предыдущий шаг"><span aria-hidden="true">←</span> Назад</button>
 <span id="play-progress" aria-live="polite"></span>
-<button class="play-nav-button" id="play-next" type="button" aria-label="Следующий шаг"><span aria-hidden="true">→</span></button>
+<button class="play-nav-button" id="play-next" type="button" aria-label="Следующий шаг">Далее <span aria-hidden="true">→</span></button>
 </div>
 <p class="play-help">За помощью можно обратиться в наш <a href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Discord-сервер</a> и создать тикет в разделе «Поддержка».</p>
 </div>
 </dialog>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
 <div aria-label="Галерея Lumori" aria-modal="true" class="gallery-lightbox" hidden="" id="gallery-lightbox" role="dialog"><div class="lightbox-header"><span>Галерея Lumori</span><span aria-live="polite" class="lightbox-counter"></span><button aria-label="Закрыть галерею" class="lightbox-close" type="button">✕</button></div><button aria-label="Предыдущее изображение" class="lightbox-arrow lightbox-prev" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12 15 19"/></svg></button><img alt="" id="lightbox-image"/><button aria-label="Следующее изображение" class="lightbox-arrow lightbox-next" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></button></div><script src="config.js"></script>
-<script src="script.js?v=lumori-wizard-1"></script>
+<script src="script.js?v=lumori-steps-2"></script>
 </body>
 </html>

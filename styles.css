@@ -314,6 +314,9 @@ html:has(.play-dialog[open]) { overflow: hidden; }
 .play-dialog p { color: var(--muted); line-height: 1.5; }
 .play-dialog p { margin: 8px 0 14px; }
 .play-steps { min-height: 190px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 200, 186, .035); }
+.play-step { animation: play-step-enter 160ms ease-out; }
+@keyframes play-step-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .play-step { animation: none; } }
 .play-step-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 12px; }
 #play-progress { color: #ffc8ba; font-size: 14px; font-weight: 700; }
 .play-nav-button { justify-self: start; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; color: #ffc8ba; background: rgba(255, 200, 186, .08); cursor: pointer; font-weight: 800; font-size: 16px; }
@@ -906,13 +909,7 @@ html:has(.play-dialog[open]) { overflow: hidden; }
 /* Плавное перелистывание: оба кадра остаются внутри окна галереи. */
 .gallery-photo-wrap { overflow: hidden; }
 .gallery-open { overflow: hidden; isolation: isolate; }
-.gallery-open #gallery-preview, .gallery-open .gallery-incoming {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; display: block; max-width: none;
-  backface-visibility: hidden; will-change: transform;
-}
-.gallery-open .gallery-incoming { visibility: hidden; pointer-events: none; transform: translateX(100%); }
-.gallery-open .gallery-incoming.gallery-incoming-visible { visibility: visible; }
+.gallery-open #gallery-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .gallery-open .gallery-expand { z-index: 2; pointer-events: none; }
 
 /* Счётчик времени с момента создания Lumori */
@@ -1202,7 +1199,6 @@ body > .lumori-sky i:nth-child(24){left:11%;top:94%;animation-duration:27s;anima
   margin-top: -4px; border-radius: 50%; pointer-events: none;
   background: linear-gradient(135deg,#ffd2b7,#ff79a7);
   box-shadow: 0 0 10px rgba(255,130,170,.28);
-  will-change: left, width;
 }
 
 /* Compact navigation and static decoration for touch-sized screens. */
@@ -1295,8 +1291,6 @@ body > .lumori-sky i:nth-child(24){left:11%;top:94%;animation-duration:27s;anima
   .hero-mark img, .planet-aura { filter: none; }
   .reveal, .reveal.visible { opacity: 1; transform: none; transition: none; }
   .status-pill.online i { animation: none; }
-  .gallery-open #gallery-preview, .gallery-open .gallery-incoming,
-  .gallery-dots .gallery-active-indicator { will-change: auto; }
 }
 
 @media (max-width: 720px) {

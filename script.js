@@ -65,7 +65,7 @@
     $("#play-progress").textContent = `Шаг ${step + 1} из ${playSteps.length}`;
     playPrev.disabled = step === 0;
     const last = step === playSteps.length - 1;
-    playNext.textContent = last ? "Готово" : "→";
+    playNext.textContent = last ? "Готово" : "Далее →";
     playNext.setAttribute("aria-label", last ? "Закрыть инструкцию" : "Следующий шаг");
     playCopyStatus.textContent = "";
     playDialog.scrollTop = 0;
@@ -412,29 +412,20 @@
   const gallery = document.querySelector('.about-gallery');
   const lightbox = document.querySelector('#gallery-lightbox');
   if (!gallery || !lightbox) return;
-  let preview = gallery.querySelector('#gallery-preview');
+  const preview = gallery.querySelector('#gallery-preview');
   const openButton = gallery.querySelector('.gallery-open');
   const full = lightbox.querySelector('#lightbox-image');
   const dots = gallery.querySelector('.gallery-dots');
   const indicator = document.createElement('span');
   indicator.className = 'gallery-active-indicator';
   indicator.setAttribute('aria-hidden', 'true');
-  let index = 0, requestedIndex = 0, timer = null, visible = false;
-  let requestId = 0, moving = false, slideAnimations = [];
-  let nextImage;
+  let index = 0, timer = null, visible = false;
+  let neighbors = new Map();
   let previousFocus = null, previousOverflow = '';
   const intervalMs = 3000;
-  const slideMs = 560;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const compactViewport = window.matchMedia('(max-width: 920px)');
 
-  // Два изображения движутся одновременно внутри обрезающей рамки.
-  let incoming = document.createElement('img');
-  incoming.className = 'gallery-incoming';
   preview.loading = 'eager';
-  incoming.alt = '';
-  incoming.setAttribute('aria-hidden', 'true');
-  openButton.insertBefore(incoming, preview.nextSibling);
 
   function render() {
     if (!images.length) return;
@@ -454,34 +445,21 @@
       button.setAttribute('aria-label', `Изображение ${i + 1}`);
       if (i === index) button.setAttribute('aria-current', 'true');
       button.addEventListener('click', () => {
-        if (i === requestedIndex) return;
-        move(i > requestedIndex ? 1 : -1, i);
+        selectImage(i);
         restartAuto();
       });
       dots.append(button);
     });
     dots.append(indicator);
-    setIndicator(index, false);
+    setIndicator(index);
   }
-  function setIndicator(target, animate = true) {
+  function setIndicator(target) {
     const button = dots.querySelectorAll('.gallery-dot')[target];
     if (button) {
       const nextLeft = button.offsetLeft + (button.offsetWidth - 8) / 2;
       const nextTop = button.offsetTop + button.offsetHeight / 2;
-      const previousLeft = Number.parseFloat(indicator.style.left);
-      const previousTop = Number.parseFloat(indicator.style.top);
-      indicator.getAnimations?.().forEach((animation) => animation.cancel());
       indicator.style.left = `${nextLeft}px`;
       indicator.style.top = `${nextTop}px`;
-      if (animate && !reducedMotion.matches && previousTop === nextTop && previousLeft !== nextLeft) {
-        const middleLeft = Math.min(previousLeft, nextLeft);
-        const stretchedWidth = Math.abs(nextLeft - previousLeft) + 8;
-        indicator.animate([
-          { left: `${previousLeft}px`, width: '8px' },
-          { left: `${middleLeft}px`, width: `${stretchedWidth}px`, offset: .5 },
-          { left: `${nextLeft}px`, width: '8px' }
-        ], { duration: slideMs, easing: 'ease-in-out' });
-      }
     }
     dots.querySelectorAll('.gallery-dot').forEach((dot, i) => {
       dot.classList.toggle('active', i === target);
@@ -500,69 +478,39 @@
   function startAuto() {
     stopAuto();
     if (!visible || document.hidden || !lightbox.hidden || images.length < 2 || compactViewport.matches) return;
-    timer = window.setInterval(() => { if (!moving) move(1); }, intervalMs);
+    timer = window.setInterval(() => move(1), intervalMs);
   }
   function restartAuto() { startAuto(); }
 
-  function preloadNext() {
-    if (images.length < 2) return;
-    nextImage = new Image();
-    nextImage.fetchPriority = 'low';
-    nextImage.src = images[(index + 1) % images.length];
+  function normalizeIndex(position) {
+    return (position + images.length) % images.length;
   }
 
-  async function move(direction, target = (requestedIndex + direction + images.length) % images.length) {
-    if (images.length < 2 || target === requestedIndex) return;
-    const request = ++requestId;
-    requestedIndex = target;
-    moving = true;
-    slideAnimations.forEach((animation) => animation.cancel());
-    slideAnimations = [];
-    incoming.classList.remove('gallery-incoming-visible');
-    setIndicator(index, false);
-
-    try {
-      if (target === index) return;
-      const src = images[target];
-      if (incoming.getAttribute('src') !== src) incoming.src = src;
-      await incoming.decode();
-      if (request !== requestId) return;
-
-      const animate = lightbox.hidden && !reducedMotion.matches && !compactViewport.matches && typeof preview.animate === 'function';
-      setIndicator(target, animate);
-      if (animate) {
-        incoming.classList.add('gallery-incoming-visible');
-        const from = direction > 0 ? '100%' : '-100%';
-        const to = direction > 0 ? '-100%' : '100%';
-        const options = { duration: slideMs, easing: 'ease-in-out', fill: 'both' };
-        slideAnimations = [
-          preview.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${to})` }], options),
-          incoming.animate([{ transform: `translateX(${from})` }, { transform: 'translateX(0)' }], options)
-        ];
-        await Promise.all(slideAnimations.map((animation) => animation.finished));
-        if (request !== requestId) return;
+  function preloadNeighbors() {
+    const adjacent = new Map();
+    for (const direction of [-1, 1]) {
+      const src = images[normalizeIndex(index + direction)];
+      if (!src || src === images[index] || adjacent.has(src)) continue;
+      const image = neighbors.get(src) || new Image();
+      if (!image.getAttribute('src')) {
+        image.fetchPriority = 'low';
+        image.src = src;
       }
-
-      index = target;
-      preview.removeAttribute('id');
-      preview.classList.add('gallery-incoming');
-      preview.setAttribute('aria-hidden', 'true');
-      incoming.classList.remove('gallery-incoming', 'gallery-incoming-visible');
-      incoming.removeAttribute('aria-hidden');
-      incoming.id = 'gallery-preview';
-      [preview, incoming] = [incoming, preview];
-      slideAnimations.forEach((animation) => animation.cancel());
-      slideAnimations = [];
-      render();
-      preloadNext();
-    } catch (error) {
-      if (request !== requestId) return;
-      requestedIndex = index;
-      setIndicator(index, false);
-      console.warn('Не удалось открыть изображение галереи:', error);
-    } finally {
-      if (request === requestId) moving = false;
+      adjacent.set(src, image);
     }
+    neighbors = adjacent;
+  }
+
+  function selectImage(target) {
+    if (!images.length || target === index) return;
+    index = target;
+    render();
+    setIndicator(index);
+    preloadNeighbors();
+  }
+
+  function move(direction) {
+    if (images.length > 1) selectImage(normalizeIndex(index + direction));
   }
   gallery.querySelector('.gallery-prev').addEventListener('click', () => { move(-1); restartAuto(); });
   gallery.querySelector('.gallery-next').addEventListener('click', () => { move(1); restartAuto(); });
@@ -623,7 +571,7 @@
       buildDots();
       openButton.disabled = false;
       render();
-      preloadNext();
+      preloadNeighbors();
       startAuto();
     } else {
       gallery.querySelector('.gallery-counter').textContent = 'Нет изображений';
