@@ -18,24 +18,82 @@
   $("#server-ip") && ($("#server-ip").textContent = ip);
   $("#server-ip-bottom").textContent = ip;
 
-  async function copyIp() {
+  async function copyText(value) {
     try {
-      await navigator.clipboard.writeText(ip);
-      showToast(`IP ${ip} скопирован`);
+      await navigator.clipboard.writeText(value);
+      return true;
     } catch {
       const area = document.createElement("textarea");
-      area.value = ip;
+      area.value = value;
       area.style.position = "fixed";
       area.style.opacity = "0";
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand("copy");
-      area.remove();
-      showToast(`IP ${ip} скопирован`);
+      const focused = document.activeElement;
+      (focused?.closest("dialog[open]") || document.body).appendChild(area);
+      try {
+        area.select();
+        return document.execCommand("copy");
+      } catch {
+        return false;
+      } finally {
+        area.remove();
+        focused?.focus({ preventScroll: true });
+      }
     }
+  }
+
+  async function copyIp() {
+    showToast(await copyText(ip) ? `IP ${ip} скопирован` : `Не удалось скопировать IP ${ip}`);
   }
   $("#copy-ip")?.addEventListener("click", copyIp);
   $("#copy-ip-bottom")?.addEventListener("click", copyIp);
+
+  const playDialog = $("#play-dialog");
+  const playTitle = $("#play-dialog-title");
+  const editions = $("#play-editions");
+  const playGuide = $("#play-guide");
+  const playCopyStatus = $("#play-copy-status");
+  const playPort = $("#play-port");
+  $("#play-ip").textContent = ip;
+
+  function chooseEdition() {
+    editions.hidden = false;
+    playGuide.hidden = true;
+    playTitle.textContent = "Начать играть с нами";
+    editions.querySelector("button").focus();
+  }
+
+  $(".header-play-btn").addEventListener("click", (event) => {
+    if (typeof playDialog.showModal !== "function") return;
+    event.preventDefault();
+    playDialog.showModal();
+    chooseEdition();
+  });
+
+  $$("[data-edition]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const bedrock = button.dataset.edition === "bedrock";
+      playTitle.textContent = bedrock ? "Minecraft: Bedrock Edition" : "Minecraft: Java Edition";
+      $("#play-versions").textContent = bedrock
+        ? "Поддерживаемые версии 26.40–26.66"
+        : "Поддерживаемые версии 1.21.11–26.3. Основная версия сервера 26.3.";
+      $("#play-java-steps").hidden = bedrock;
+      $("#play-bedrock-steps").hidden = !bedrock;
+      $("#play-copy-port").hidden = !bedrock;
+      playCopyStatus.textContent = "";
+      editions.hidden = true;
+      playGuide.hidden = false;
+      playDialog.scrollTop = 0;
+      playTitle.focus({ preventScroll: true });
+    });
+  });
+
+  $(".play-back").addEventListener("click", chooseEdition);
+  $("#play-copy-ip").addEventListener("click", async () => {
+    playCopyStatus.textContent = await copyText(ip) ? "IP-адрес скопирован" : "Не удалось скопировать IP-адрес";
+  });
+  $("#play-copy-port").addEventListener("click", async () => {
+    playCopyStatus.textContent = await copyText(playPort.textContent) ? "Порт скопирован" : "Не удалось скопировать порт";
+  });
 
   // Ссылка на магазин задаётся в config.js.
   $$('[data-link="shop"]').forEach((link) => {
