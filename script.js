@@ -390,7 +390,7 @@
   const gallery = document.querySelector('.about-gallery');
   const lightbox = document.querySelector('#gallery-lightbox');
   if (!gallery || !lightbox) return;
-  const preview = gallery.querySelector('#gallery-preview');
+  let preview = gallery.querySelector('#gallery-preview');
   const openButton = gallery.querySelector('.gallery-open');
   const full = lightbox.querySelector('#lightbox-image');
   const dots = gallery.querySelector('.gallery-dots');
@@ -405,21 +405,23 @@
   const compactViewport = window.matchMedia('(max-width: 920px)');
 
   // Два изображения движутся одновременно внутри обрезающей рамки.
-  const incoming = document.createElement('img');
+  let incoming = document.createElement('img');
   incoming.className = 'gallery-incoming';
   incoming.alt = '';
   incoming.setAttribute('aria-hidden', 'true');
   openButton.insertBefore(incoming, preview.nextSibling);
 
-  function render(animateIndicator = false) {
+  function render() {
     if (!images.length) return;
     const src = images[index];
-    preview.src = src;
+    if (preview.getAttribute('src') !== src) preview.src = src;
     if (!lightbox.hidden) full.src = src;
     preview.alt = full.alt = `Скриншот сервера Lumori ${index + 1}`;
     gallery.querySelector('.gallery-counter').textContent = `${index + 1} / ${images.length}`;
     lightbox.querySelector('.lightbox-counter').textContent = `${index + 1} / ${images.length}`;
-    dots.replaceChildren();
+  }
+
+  function buildDots() {
     images.forEach((_, i) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -434,16 +436,19 @@
       dots.append(button);
     });
     dots.append(indicator);
-    setIndicator(index, animateIndicator);
+    setIndicator(index, false);
   }
   function setIndicator(target, animate = true) {
     const button = dots.querySelectorAll('.gallery-dot')[target];
     if (button) {
       const nextLeft = button.offsetLeft + (button.offsetWidth - 8) / 2;
+      const nextTop = button.offsetTop + button.offsetHeight / 2;
       const previousLeft = Number.parseFloat(indicator.style.left);
+      const previousTop = Number.parseFloat(indicator.style.top);
       indicator.getAnimations?.().forEach((animation) => animation.cancel());
       indicator.style.left = `${nextLeft}px`;
-      if (animate && !reducedMotion.matches && Number.isFinite(previousLeft) && previousLeft !== nextLeft) {
+      indicator.style.top = `${nextTop}px`;
+      if (animate && !reducedMotion.matches && previousTop === nextTop && previousLeft !== nextLeft) {
         const middleLeft = Math.min(previousLeft, nextLeft);
         const stretchedWidth = Math.abs(nextLeft - previousLeft) + 8;
         indicator.animate([
@@ -459,6 +464,13 @@
       else dot.removeAttribute('aria-current');
     });
   }
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(() => {
+      const active = dots.querySelector('.gallery-dot.active');
+      if (active) setIndicator(Array.from(dots.children).indexOf(active), false);
+    });
+    observer.observe(dots);
+  }
   function stopAuto() { if (timer !== null) clearInterval(timer); timer = null; }
   function startAuto() {
     stopAuto();
@@ -467,41 +479,50 @@
   }
   function restartAuto() { startAuto(); }
 
-  function move(direction, target = (index + direction + images.length) % images.length) {
+  async function move(direction, target = (index + direction + images.length) % images.length) {
     if (images.length < 2 || animating || target === index) return;
-    if (!lightbox.hidden) {
-      index = target;
-      render();
-      return;
-    }
-    if (reducedMotion.matches || compactViewport.matches) { index = target; render(true); return; }
     animating = true;
-    const from = direction > 0 ? '100%' : '-100%';
-    const to = direction > 0 ? '-100%' : '100%';
-    incoming.src = images[target];
-    incoming.style.transition = 'none';
-    preview.style.transition = 'none';
-    incoming.style.transform = `translateX(${from})`;
-    preview.style.transform = 'translateX(0)';
-    incoming.classList.add('gallery-incoming-visible');
-    // Смена кадров запускается после раскладки начальных позиций.
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      incoming.style.transition = `transform ${slideMs}ms cubic-bezier(.22,.68,.2,1)`;
-      preview.style.transition = `transform ${slideMs}ms cubic-bezier(.22,.68,.2,1)`;
-      incoming.style.transform = 'translateX(0)';
-      preview.style.transform = `translateX(${to})`;
-      setIndicator(target, true);
-    }));
-    window.setTimeout(() => {
+    try {
+      const src = images[target];
+      if (incoming.getAttribute('src') !== src) incoming.src = src;
+      // Keep the current frame visible until the next image is decoded.
+      await incoming.decode();
+      if (lightbox.hidden && !reducedMotion.matches && !compactViewport.matches) {
+        const from = direction > 0 ? '100%' : '-100%';
+        const to = direction > 0 ? '-100%' : '100%';
+        incoming.style.transition = preview.style.transition = 'none';
+        incoming.style.transform = `translateX(${from})`;
+        preview.style.transform = 'translateX(0)';
+        incoming.classList.add('gallery-incoming-visible');
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        incoming.style.transition = preview.style.transition = `transform ${slideMs}ms ease-in-out`;
+        incoming.style.transform = 'translateX(0)';
+        preview.style.transform = `translateX(${to})`;
+        setIndicator(target);
+        await new Promise((resolve) => window.setTimeout(resolve, slideMs + 34));
+      } else {
+        setIndicator(target, false);
+      }
       index = target;
-      preview.style.transition = 'none';
-      preview.style.transform = 'translateX(0)';
+      // Promote the decoded element itself so the browser never reloads it
+      // into the old preview while the transition is ending.
+      preview.removeAttribute('id');
+      preview.classList.add('gallery-incoming');
+      preview.setAttribute('aria-hidden', 'true');
+      preview.style.transition = preview.style.transform = '';
       incoming.classList.remove('gallery-incoming-visible');
-      incoming.style.transition = 'none';
-      incoming.style.transform = 'translateX(100%)';
-      animating = false;
+      incoming.classList.remove('gallery-incoming');
+      incoming.removeAttribute('aria-hidden');
+      incoming.id = 'gallery-preview';
+      incoming.style.transition = incoming.style.transform = '';
+      [preview, incoming] = [incoming, preview];
       render();
-    }, slideMs + 65);
+    } catch (error) {
+      console.warn('Не удалось открыть изображение галереи:', error);
+      incoming.removeAttribute('src');
+    } finally {
+      animating = false;
+    }
   }
   gallery.querySelector('.gallery-prev').addEventListener('click', () => { move(-1); restartAuto(); });
   gallery.querySelector('.gallery-next').addEventListener('click', () => { move(1); restartAuto(); });
@@ -557,8 +578,9 @@
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const manifest = await response.json();
     if (!Array.isArray(manifest)) throw new Error('Некорректный список галереи');
-    images = manifest.filter((path) => typeof path === 'string' && path.startsWith('assets/gallery/'));
+    images = [...new Set(manifest.filter((path) => typeof path === 'string' && path.startsWith('assets/gallery/')))];
     if (images.length) {
+      buildDots();
       openButton.disabled = false;
       render();
       startAuto();
