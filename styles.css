@@ -311,11 +311,15 @@ html:has(.play-dialog[open]) { overflow: hidden; }
 .play-dialog [hidden] { display: none; }
 .play-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .play-dialog h2 { font-size: clamp(24px, 6vw, 32px); line-height: 1.15; margin: 4px 0 10px; }
-.play-dialog h3 { font-size: 17px; margin: 10px 0 4px; }
-.play-dialog p, .play-dialog li { color: var(--muted); line-height: 1.5; }
+.play-dialog h3 { font-size: 19px; margin: 0 0 8px; }
+.play-dialog p { color: var(--muted); line-height: 1.5; }
 .play-dialog p { margin: 8px 0 14px; }
-.play-dialog ol { margin: 4px 0 15px; padding-left: 22px; }
-.play-dialog li + li { margin-top: 6px; }
+.play-steps { min-height: 190px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 200, 186, .035); }
+.play-step-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 12px; }
+#play-progress { color: #ffc8ba; font-size: 14px; font-weight: 700; }
+.play-nav-button { justify-self: start; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; color: #ffc8ba; background: rgba(255, 200, 186, .08); cursor: pointer; font-weight: 800; font-size: 16px; }
+.play-nav-button:disabled { opacity: .42; cursor: default; }
+#play-next { justify-self: end; background: #ffc8ba; color: #301422; }
 .play-dialog a, .play-back { color: #ffc8ba; text-decoration: underline; text-underline-offset: 3px; }
 .play-dialog .play-edition-prompt, .play-address-value span { color: #ffc8ba; font-weight: 700; }
 .play-dialog button:focus-visible, .play-dialog a:focus-visible { outline: 2px solid #ffc8ba; outline-offset: 3px; }
@@ -331,7 +335,7 @@ html:has(.play-dialog[open]) { overflow: hidden; }
   padding: 6px 6px 6px 12px;
   border: 1px solid var(--line);
   border-radius: 13px;
-  background: rgba(255, 255, 255, .045);
+  background: #301a29;
 }
 .play-address-value { display: grid; gap: 3px; }
 .play-address-value span { font-size: 14px; }
@@ -760,10 +764,16 @@ html:has(.play-dialog[open]) { overflow: hidden; }
 
 /* Footer disclaimer */
 .footer-info { text-align: center; }
-.footer-rankings { display: grid; justify-items: center; gap: 5px; margin-top: 8px; }
+.footer-links { display: grid; justify-items: start; gap: 10px; text-align: left; }
+.footer-rankings { display: grid; gap: 6px; }
 .footer-rankings a { color: #c5afb4; }
 .footer-rankings a:hover, .footer-rankings a:focus-visible { color: #ffc8ba; text-decoration: underline; }
 .footer-disclaimer { margin-top: 7px !important; font-size: 11px; color: #927c83; line-height: 1.5; }
+@media (max-width: 920px) {
+  .footer { grid-template-columns: auto minmax(0, 1fr); align-items: start; justify-items: stretch; text-align: initial; }
+  .footer-info { text-align: left; align-self: center; }
+  .footer > span { grid-column: 1 / -1; justify-self: center; }
+}
 
 /* Creator cards: preserve the original 470px desktop height and keep both cards equal. */
 @media (min-width: 721px) {

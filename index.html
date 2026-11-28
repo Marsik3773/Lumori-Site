@@ -10,7 +10,7 @@
 <link href="assets/site/lumori-planet.png" rel="icon"/>
 <link as="image" href="assets/site/lumori-hero.png" media="(min-width: 921px)" rel="preload"/>
 <link as="image" href="assets/site/mobile/lumori-hero.webp" media="(max-width: 920px)" rel="preload"/>
-<link href="styles.css?v=lumori-gallery-1" rel="stylesheet"/>
+<link href="styles.css?v=lumori-wizard-1" rel="stylesheet"/>
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg"></div>
@@ -662,14 +662,16 @@
 </div>
 </main>
 <footer class="footer section-shell">
+<div class="footer-links">
 <a class="footer-brand" href="#top"><picture><source media="(max-width: 920px)" srcset="assets/site/mobile/lumori-planet.webp" type="image/webp"/><img alt="" loading="lazy" src="assets/site/lumori-planet.png"/></picture><span>LUMORI</span></a>
-<div class="footer-info">
-<p>Vanilla Minecraft server · Dami_Aria × Marsik3773</p>
 <nav class="footer-rankings" aria-label="Lumori в рейтингах серверов">
 <a href="https://hotmc.ru/vote-293718" target="_blank" rel="noopener noreferrer">Мы на HotMC</a>
 <a href="https://minecraftrating.ru/vote/402561/" target="_blank" rel="noopener noreferrer">Мы на MinecraftRating</a>
 <a href="https://mcrate.org/server/lumori" target="_blank" rel="noopener noreferrer">Мы на MCRate</a>
 </nav>
+</div>
+<div class="footer-info">
+<p>Vanilla Minecraft server · Dami_Aria × Marsik3773</p>
 <p class="footer-disclaimer">Not affiliated with Mojang Studios or Microsoft.</p>
 </div>
 <span>© <span id="year"></span> Lumori</span>
@@ -689,6 +691,15 @@
 <div id="play-guide" hidden>
 <button class="play-back" type="button">К выбору версии</button>
 <p id="play-versions"></p>
+<div class="play-steps">
+<section class="play-step" hidden>
+<h3 tabindex="-1">Открой добавление сервера</h3>
+<p id="play-java-route">В Minecraft открой «Сетевая игра» и нажми «Добавить сервер».</p>
+<p id="play-bedrock-route" hidden>В Minecraft открой «Играть» → «Серверы» → «Добавить сервер».</p>
+</section>
+<section class="play-step" hidden>
+<h3 tabindex="-1">Введи данные сервера</h3>
+<p>В поле «Название сервера» введи <strong>Lumori</strong>. Скопируй данные ниже в соответствующие поля Minecraft.</p>
 <div class="play-addresses">
 <div class="play-address-field">
 <div class="play-address-value"><span>IP-адрес</span><strong id="play-ip">mc.lumori.su</strong></div>
@@ -700,28 +711,30 @@
 </div>
 </div>
 <div class="play-copy-status" id="play-copy-status" role="status"></div>
-<h3>Подключение к серверу</h3>
-<ol id="play-java-steps">
-<li>В Minecraft откройте «Сетевая игра» и нажмите «Добавить сервер».</li>
-<li>В поле «Название сервера» введите <strong>Lumori</strong>. В поле «Адрес сервера» вставьте IP-адрес из поля выше.</li>
-<li>Сохраните сервер, выберите <strong>Lumori</strong> в списке и нажмите «Подключиться к серверу».</li>
-</ol>
-<ol id="play-bedrock-steps" hidden>
-<li>Откройте Minecraft и выберите «Играть» → «Серверы» → «Добавить сервер».</li>
-<li>Укажите имя <strong>Lumori</strong>, вставьте IP-адрес и порт из полей выше.</li>
-<li>Сохраните сервер и подключитесь к нему.</li>
-</ol>
-<h3>Подтверждение входа через Discord</h3>
-<ol>
-<li>Возьмите код, который появится в Minecraft после подключения.</li>
-<li>Откройте <a href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Discord Lumori</a> и отправьте код в канал «Отправь код сюда».</li>
-<li>Откройте личное сообщение от <strong>Lumori Helper</strong> и нажмите <strong>«Подтвердить вход»</strong>.</li>
-</ol>
+</section>
+<section class="play-step" hidden>
+<h3 tabindex="-1">Подключись к Lumori</h3>
+<p>Сохрани сервер, выбери <strong>Lumori</strong> в списке и подключись к нему.</p>
+</section>
+<section class="play-step" hidden>
+<h3 tabindex="-1">Отправь код в Discord</h3>
+<p>Возьми код, который появится в Minecraft. Открой <a href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Discord Lumori</a> и отправь его в канал «Отправь код сюда».</p>
+</section>
+<section class="play-step" hidden>
+<h3 tabindex="-1">Подтверди вход</h3>
+<p>Открой личное сообщение от <strong>Lumori Helper</strong> и нажми <strong>«Подтвердить вход»</strong>.</p>
+</section>
+</div>
+<div class="play-step-nav">
+<button class="play-nav-button" id="play-prev" type="button" aria-label="Предыдущий шаг">←</button>
+<span id="play-progress" aria-live="polite"></span>
+<button class="play-nav-button" id="play-next" type="button" aria-label="Следующий шаг"><span aria-hidden="true">→</span></button>
+</div>
 <p class="play-help">За помощью можно обратиться в наш <a href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Discord-сервер</a> и создать тикет в разделе «Поддержка».</p>
 </div>
 </dialog>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
 <div aria-label="Галерея Lumori" aria-modal="true" class="gallery-lightbox" hidden="" id="gallery-lightbox" role="dialog"><div class="lightbox-header"><span>Галерея Lumori</span><span aria-live="polite" class="lightbox-counter"></span><button aria-label="Закрыть галерею" class="lightbox-close" type="button">✕</button></div><button aria-label="Предыдущее изображение" class="lightbox-arrow lightbox-prev" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12 15 19"/></svg></button><img alt="" id="lightbox-image"/><button aria-label="Следующее изображение" class="lightbox-arrow lightbox-next" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></button></div><script src="config.js"></script>
-<script src="script.js?v=lumori-gallery-1"></script>
+<script src="script.js?v=lumori-wizard-1"></script>
 </body>
 </html>

@@ -54,6 +54,30 @@
   const playCopyStatus = $("#play-copy-status");
   const playPort = $("#play-port");
   $("#play-ip").textContent = ip;
+  const playSteps = $$(".play-step");
+  const playPrev = $("#play-prev");
+  const playNext = $("#play-next");
+  let playStep = 0;
+
+  function showPlayStep(step) {
+    playStep = step;
+    playSteps.forEach((panel, index) => { panel.hidden = index !== step; });
+    $("#play-progress").textContent = `Шаг ${step + 1} из ${playSteps.length}`;
+    playPrev.disabled = step === 0;
+    const last = step === playSteps.length - 1;
+    playNext.textContent = last ? "Готово" : "→";
+    playNext.setAttribute("aria-label", last ? "Закрыть инструкцию" : "Следующий шаг");
+    playCopyStatus.textContent = "";
+    playDialog.scrollTop = 0;
+    playSteps[step].querySelector("h3").focus({ preventScroll: true });
+  }
+
+  playPrev.addEventListener("click", () => showPlayStep(playStep - 1));
+  playNext.addEventListener("click", () => {
+    if (playStep === playSteps.length - 1) playDialog.close();
+    else showPlayStep(playStep + 1);
+  });
+
 
   function chooseEdition() {
     editions.hidden = false;
@@ -76,14 +100,12 @@
       $("#play-versions").textContent = bedrock
         ? "Поддерживаемые версии 26.40–26.66"
         : "Поддерживаемые версии 1.21.11–26.3. Основная версия сервера 26.3.";
-      $("#play-java-steps").hidden = bedrock;
-      $("#play-bedrock-steps").hidden = !bedrock;
+      $("#play-java-route").hidden = bedrock;
+      $("#play-bedrock-route").hidden = !bedrock;
       $("#play-port-field").hidden = !bedrock;
-      playCopyStatus.textContent = "";
       editions.hidden = true;
       playGuide.hidden = false;
-      playDialog.scrollTop = 0;
-      playTitle.focus({ preventScroll: true });
+      showPlayStep(0);
     });
   });
 
@@ -397,7 +419,9 @@
   const indicator = document.createElement('span');
   indicator.className = 'gallery-active-indicator';
   indicator.setAttribute('aria-hidden', 'true');
-  let index = 0, timer = null, visible = false, animating = false;
+  let index = 0, requestedIndex = 0, timer = null, visible = false;
+  let requestId = 0, moving = false, slideAnimations = [];
+  let nextImage;
   let previousFocus = null, previousOverflow = '';
   const intervalMs = 3000;
   const slideMs = 560;
@@ -407,6 +431,7 @@
   // Два изображения движутся одновременно внутри обрезающей рамки.
   let incoming = document.createElement('img');
   incoming.className = 'gallery-incoming';
+  preview.loading = 'eager';
   incoming.alt = '';
   incoming.setAttribute('aria-hidden', 'true');
   openButton.insertBefore(incoming, preview.nextSibling);
@@ -429,8 +454,8 @@
       button.setAttribute('aria-label', `Изображение ${i + 1}`);
       if (i === index) button.setAttribute('aria-current', 'true');
       button.addEventListener('click', () => {
-        if (i === index) return;
-        move(i > index ? 1 : -1, i);
+        if (i === requestedIndex) return;
+        move(i > requestedIndex ? 1 : -1, i);
         restartAuto();
       });
       dots.append(button);
@@ -475,59 +500,74 @@
   function startAuto() {
     stopAuto();
     if (!visible || document.hidden || !lightbox.hidden || images.length < 2 || compactViewport.matches) return;
-    timer = window.setInterval(() => move(1), intervalMs);
+    timer = window.setInterval(() => { if (!moving) move(1); }, intervalMs);
   }
   function restartAuto() { startAuto(); }
 
-  async function move(direction, target = (index + direction + images.length) % images.length) {
-    if (images.length < 2 || animating || target === index) return;
-    animating = true;
+  function preloadNext() {
+    if (images.length < 2) return;
+    nextImage = new Image();
+    nextImage.fetchPriority = 'low';
+    nextImage.src = images[(index + 1) % images.length];
+  }
+
+  async function move(direction, target = (requestedIndex + direction + images.length) % images.length) {
+    if (images.length < 2 || target === requestedIndex) return;
+    const request = ++requestId;
+    requestedIndex = target;
+    moving = true;
+    slideAnimations.forEach((animation) => animation.cancel());
+    slideAnimations = [];
+    incoming.classList.remove('gallery-incoming-visible');
+    setIndicator(index, false);
+
     try {
+      if (target === index) return;
       const src = images[target];
       if (incoming.getAttribute('src') !== src) incoming.src = src;
-      // Keep the current frame visible until the next image is decoded.
       await incoming.decode();
-      if (lightbox.hidden && !reducedMotion.matches && !compactViewport.matches) {
+      if (request !== requestId) return;
+
+      const animate = lightbox.hidden && !reducedMotion.matches && !compactViewport.matches && typeof preview.animate === 'function';
+      setIndicator(target, animate);
+      if (animate) {
+        incoming.classList.add('gallery-incoming-visible');
         const from = direction > 0 ? '100%' : '-100%';
         const to = direction > 0 ? '-100%' : '100%';
-        incoming.style.transition = preview.style.transition = 'none';
-        incoming.style.transform = `translateX(${from})`;
-        preview.style.transform = 'translateX(0)';
-        incoming.classList.add('gallery-incoming-visible');
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        incoming.style.transition = preview.style.transition = `transform ${slideMs}ms ease-in-out`;
-        incoming.style.transform = 'translateX(0)';
-        preview.style.transform = `translateX(${to})`;
-        setIndicator(target);
-        await new Promise((resolve) => window.setTimeout(resolve, slideMs + 34));
-      } else {
-        setIndicator(target, false);
+        const options = { duration: slideMs, easing: 'ease-in-out', fill: 'both' };
+        slideAnimations = [
+          preview.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${to})` }], options),
+          incoming.animate([{ transform: `translateX(${from})` }, { transform: 'translateX(0)' }], options)
+        ];
+        await Promise.all(slideAnimations.map((animation) => animation.finished));
+        if (request !== requestId) return;
       }
+
       index = target;
-      // Promote the decoded element itself so the browser never reloads it
-      // into the old preview while the transition is ending.
       preview.removeAttribute('id');
       preview.classList.add('gallery-incoming');
       preview.setAttribute('aria-hidden', 'true');
-      preview.style.transition = preview.style.transform = '';
-      incoming.classList.remove('gallery-incoming-visible');
-      incoming.classList.remove('gallery-incoming');
+      incoming.classList.remove('gallery-incoming', 'gallery-incoming-visible');
       incoming.removeAttribute('aria-hidden');
       incoming.id = 'gallery-preview';
-      incoming.style.transition = incoming.style.transform = '';
       [preview, incoming] = [incoming, preview];
+      slideAnimations.forEach((animation) => animation.cancel());
+      slideAnimations = [];
       render();
+      preloadNext();
     } catch (error) {
+      if (request !== requestId) return;
+      requestedIndex = index;
+      setIndicator(index, false);
       console.warn('Не удалось открыть изображение галереи:', error);
-      incoming.removeAttribute('src');
     } finally {
-      animating = false;
+      if (request === requestId) moving = false;
     }
   }
   gallery.querySelector('.gallery-prev').addEventListener('click', () => { move(-1); restartAuto(); });
   gallery.querySelector('.gallery-next').addEventListener('click', () => { move(1); restartAuto(); });
   openButton.addEventListener('click', () => {
-    if (!images.length || animating) return;
+    if (!images.length) return;
     previousFocus = document.activeElement;
     previousOverflow = document.body.style.overflow;
     stopAuto();
@@ -583,6 +623,7 @@
       buildDots();
       openButton.disabled = false;
       render();
+      preloadNext();
       startAuto();
     } else {
       gallery.querySelector('.gallery-counter').textContent = 'Нет изображений';
