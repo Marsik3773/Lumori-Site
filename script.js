@@ -426,7 +426,7 @@
   let neighbors = new Map();
   let previousFocus = null, previousOverflow = '';
   const intervalMs = 3000;
-  const slideOptions = { duration: 380, easing: 'cubic-bezier(.22,.68,.2,1)' };
+  const slideOptions = { duration: 500, easing: 'cubic-bezier(.33,0,.25,1)' };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const compactViewport = window.matchMedia('(max-width: 920px)');
 

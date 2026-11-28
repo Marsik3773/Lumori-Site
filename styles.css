@@ -286,7 +286,7 @@ button { font: inherit; }
   min-width: 240px;
 }
 
-.footer { margin-top: 76px; padding: 34px 0 44px; display: grid; grid-template-columns: auto max-content minmax(0, 1fr) max-content; align-items: start; column-gap: clamp(18px, 4vw, 56px); row-gap: 20px; color: #ae9aa2; font-size: 12px; line-height: 1.5; }
+.footer { margin-top: 76px; padding: 34px 0 44px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; column-gap: clamp(12px, 2vw, 28px); row-gap: 20px; color: #ae9aa2; font-size: 12px; line-height: 1.5; }
 .footer-brand { display: inline-flex; align-items: center; gap: 10px; width: fit-content; color: #c5afb4; font-weight: 900; letter-spacing: .1em; }
 .footer-brand img { width: 30px; height: 30px; object-fit: cover; border-radius: 9px; }
 .footer p { margin: 0; }
@@ -763,8 +763,8 @@ html:has(.play-dialog[open]) { overflow: hidden; }
 }
 
 /* Footer disclaimer */
-.footer-info { justify-self: start; text-align: left; }
-.footer-rankings { display: grid; gap: 6px; overflow-wrap: anywhere; }
+.footer-info { justify-self: center; text-align: left; }
+.footer-rankings { display: grid; justify-self: center; gap: 6px; overflow-wrap: anywhere; }
 .footer-rankings a { color: #c5afb4; }
 .footer-rankings a:hover, .footer-rankings a:focus-visible { color: #ffc8ba; text-decoration: underline; }
 .footer-disclaimer { margin-top: 7px !important; font-size: 11px; color: #927c83; line-height: 1.5; }
@@ -772,6 +772,7 @@ html:has(.play-dialog[open]) { overflow: hidden; }
 @media (max-width: 580px) {
   .footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .footer-rankings { justify-self: end; }
+  .footer-info { justify-self: start; }
 }
 
 /* Creator cards: preserve the original 470px desktop height and keep both cards equal. */
