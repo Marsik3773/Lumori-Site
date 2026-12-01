@@ -48,68 +48,57 @@
   $("#copy-ip-bottom")?.addEventListener("click", copyIp);
 
   const playDialog = $("#play-dialog");
-  const playTitle = $("#play-dialog-title");
-  const playBack = $(".play-back");
-  const editions = $("#play-editions");
-  const playGuide = $("#play-guide");
+  const editions = $$("[data-edition]");
+  const playStages = $$("[data-play-step]");
   const playCopyStatus = $("#play-copy-status");
   const playPort = $("#play-port");
   $("#play-ip").textContent = ip;
   const playSteps = $$(".play-step");
   const playPrev = $("#play-prev");
   const playNext = $("#play-next");
+  const nextLabels = ["К коду", "К подтверждению", "Готово"];
   let playStep = 0;
 
   function showPlayStep(step) {
     playStep = step;
     playSteps.forEach((panel, index) => { panel.hidden = index !== step; });
-    $("#play-progress").textContent = `Шаг ${step + 1} из ${playSteps.length}`;
-    playPrev.disabled = step === 0;
+    playStages.forEach((stage, index) => {
+      if (index === step) stage.setAttribute("aria-current", "step");
+      else stage.removeAttribute("aria-current");
+    });
+    playPrev.hidden = step === 0;
     const last = step === playSteps.length - 1;
-    playNext.textContent = last ? "Готово" : "Далее →";
-    playNext.setAttribute("aria-label", last ? "Закрыть инструкцию" : "Следующий шаг");
+    playNext.querySelector("span").textContent = nextLabels[step];
+    playNext.querySelector("svg").classList.toggle("is-hidden", last);
     playCopyStatus.textContent = "";
     playDialog.scrollTop = 0;
     playSteps[step].querySelector("h3").focus({ preventScroll: true });
   }
 
   playPrev.addEventListener("click", () => showPlayStep(playStep - 1));
+  playStages.forEach((stage, index) => stage.addEventListener("click", () => showPlayStep(index)));
   playNext.addEventListener("click", () => {
     if (playStep === playSteps.length - 1) playDialog.close();
     else showPlayStep(playStep + 1);
   });
-
-
-  function chooseEdition() {
-    editions.hidden = false;
-    playGuide.hidden = true;
-    playTitle.hidden = false;
-    playBack.hidden = true;
-    editions.querySelector("button").focus();
-  }
-
   $(".header-play-btn").addEventListener("click", (event) => {
     if (typeof playDialog.showModal !== "function") return;
     event.preventDefault();
     playDialog.showModal();
-    chooseEdition();
+    showPlayStep(0);
   });
 
-  $$("[data-edition]").forEach((button) => {
+  editions.forEach((button) => {
     button.addEventListener("click", () => {
       const bedrock = button.dataset.edition === "bedrock";
-      playTitle.hidden = true;
-      playBack.hidden = false;
+      editions.forEach(edition => edition.setAttribute("aria-pressed", String(edition === button)));
       $("#play-java-route").hidden = bedrock;
       $("#play-bedrock-route").hidden = !bedrock;
       $("#play-port-field").hidden = !bedrock;
-      editions.hidden = true;
-      playGuide.hidden = false;
-      showPlayStep(0);
+      playCopyStatus.textContent = "";
     });
   });
 
-  playBack.addEventListener("click", chooseEdition);
   $("#play-copy-ip").addEventListener("click", async () => {
     playCopyStatus.textContent = await copyText(ip) ? "IP-адрес скопирован" : "Не удалось скопировать IP-адрес";
   });
@@ -138,7 +127,7 @@
     donation: "♡",
     twitch: "◒",
     youtube: "▶",
-    telegram: "➤"
+    telegram: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.5L18.6 19c-.22 1.03-.8 1.28-1.63.8l-4.5-3.32l-2.17 2.1c-.24.24-.45.45-.9.45l.32-4.58l8.34-7.54c.36-.32-.08-.5-.56-.18L7.2 13.18l-4.42-1.38c-.96-.3-.98-.96.2-1.42L20.24 3.7c.8-.3 1.5.18 1.26.8Z"/></svg>'
   };
   const socialGrid = $("#social-grid");
   (cfg.socials || []).forEach((social) => {
@@ -155,7 +144,7 @@
     card.innerHTML = `
       <span class="social-icon" aria-hidden="true">${icons[social.id] || "·"}</span>
       <span class="social-copy"><strong>${social.label}</strong><span>${social.hint || "Lumori"}</span></span>
-      <span class="social-arrow" aria-hidden="true">↗</span>`;
+      <svg class="social-arrow chevron chevron-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg>`;
     socialGrid?.appendChild(card);
   });
 
@@ -411,6 +400,12 @@
   const gallery = document.querySelector('.about-gallery');
   if (!gallery) return;
   const frame = gallery.querySelector('.gallery-photo-wrap');
+  const zoom = frame.querySelector('.gallery-zoom');
+  const viewer = document.querySelector('.gallery-viewer');
+  const viewerStage = viewer.querySelector('.gallery-viewer-stage');
+  const viewerCounter = viewer.querySelector('.gallery-viewer-counter');
+  const viewerPrevious = viewer.querySelector('.gallery-viewer-prev');
+  const viewerNext = viewer.querySelector('.gallery-viewer-next');
   const status = gallery.querySelector('.gallery-status');
   const counter = gallery.querySelector('.gallery-counter');
   const dots = gallery.querySelector('.gallery-dots');
@@ -470,7 +465,7 @@
 
   function scheduleAuto() {
     window.clearTimeout(timer);
-    if (!loading && visible && !document.hidden && images.length > 1 && !compactViewport.matches) {
+    if (!loading && !viewer.open && visible && !document.hidden && images.length > 1 && !compactViewport.matches) {
       timer = window.setTimeout(() => move(1), 5000);
     }
   }
@@ -503,7 +498,8 @@
     preview.alt = `Скриншот сервера Lumori ${target + 1}`;
     frame.prepend(preview);
     shown = target;
-    counter.textContent = `${target + 1} / ${images.length}`;
+    viewerCounter.textContent = counter.textContent = `${target + 1} / ${images.length}`;
+    zoom.disabled = false;
 
     const animate = previous && !reducedMotion.matches && typeof next.animate === 'function';
     updateIndicator(animate);
@@ -564,11 +560,35 @@
 
   previousButton.addEventListener('click', () => move(-1));
   nextButton.addEventListener('click', () => move(1));
-  gallery.addEventListener('keydown', (event) => {
+  viewerPrevious.addEventListener('click', () => move(-1));
+  viewerNext.addEventListener('click', () => move(1));
+
+  let lastSwipe = -Infinity;
+  zoom.addEventListener('click', (event) => {
+    if (event.detail && performance.now() - lastSwipe < 400) return;
+    if (!preview || typeof viewer.showModal !== 'function') return;
+    finishSlide?.();
+    viewerStage.append(frame);
+    viewer.showModal();
+    scheduleAuto();
+  });
+  viewer.addEventListener('close', () => {
+    finishSlide?.();
+    gallery.insertBefore(frame, gallery.querySelector('.gallery-controls'));
+    zoom.focus({ preventScroll: true });
+    scheduleAuto();
+  });
+  viewer.addEventListener('click', (event) => {
+    if (event.target === viewer) viewer.close();
+  });
+
+  function navigateWithArrows(event) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     move(event.key === 'ArrowLeft' ? -1 : 1);
-  });
+  }
+  gallery.addEventListener('keydown', navigateWithArrows);
+  viewer.addEventListener('keydown', navigateWithArrows);
 
   let touchStart;
   frame.addEventListener('touchstart', event => { touchStart = event.changedTouches[0]; }, { passive: true });
@@ -578,6 +598,7 @@
     const touch = event.changedTouches[0];
     const delta = touch.clientX - touchStart.clientX;
     if (Math.abs(delta) > 45 && Math.abs(delta) > Math.abs(touch.clientY - touchStart.clientY)) {
+      lastSwipe = performance.now();
       move(delta > 0 ? -1 : 1);
     }
     touchStart = undefined;
@@ -618,6 +639,7 @@
     });
     dots.append(...dotButtons, indicator);
     previousButton.disabled = nextButton.disabled = images.length < 2;
+    viewerPrevious.disabled = viewerNext.disabled = images.length < 2;
     selectImage(0, 1);
   } catch (error) {
     console.warn('Не удалось загрузить галерею:', error);

@@ -10,7 +10,7 @@
 <link href="assets/site/lumori-planet.png" rel="icon"/>
 <link as="image" href="assets/site/lumori-hero.png" media="(min-width: 921px)" rel="preload"/>
 <link as="image" href="assets/site/mobile/lumori-hero.webp" media="(max-width: 920px)" rel="preload"/>
-<link href="styles.css?v=lumori-gallery-1" rel="stylesheet"/>
+<link href="styles.css?v=lumori-join-viewer-1" rel="stylesheet"/>
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg"></div>
@@ -110,12 +110,13 @@
 <div aria-label="Галерея скриншотов сервера" class="about-gallery">
 <div class="gallery-top"><span class="kicker">ГАЛЕРЕЯ</span><span class="gallery-counter"></span></div>
 <div class="gallery-photo-wrap">
+<button class="gallery-zoom" type="button" aria-label="Увеличить скриншот" aria-haspopup="dialog" disabled></button>
 <p class="gallery-status" role="status">Загрузка галереи…</p>
 </div>
 <div class="gallery-controls">
-<button aria-label="Предыдущий скриншот" class="gallery-arrow gallery-prev" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12 15 19"/></svg></button>
+<button aria-label="Предыдущий скриншот" class="gallery-arrow gallery-prev" type="button" disabled><svg class="chevron chevron-left" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></button>
 <div aria-label="Выбор изображения" class="gallery-dots"></div>
-<button aria-label="Следующий скриншот" class="gallery-arrow gallery-next" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></button>
+<button aria-label="Следующий скриншот" class="gallery-arrow gallery-next" type="button" disabled><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></button>
 </div>
 </div></div>
 </section>
@@ -191,7 +192,7 @@
 <span class="status-pill checking" id="dami-status"><i></i><span>Проверяем…</span></span>
 </div>
 <div class="live-card-bottom">
-<span>Открыть Twitch</span><span aria-hidden="true">↗</span>
+<span>Открыть Twitch</span><svg class="chevron chevron-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg>
 </div>
 </a>
 <a class="live-card marsik" href="https://www.twitch.tv/marsik3773" id="marsik-live-card" rel="noopener noreferrer" target="_blank">
@@ -202,7 +203,7 @@
 <span class="status-pill checking" id="marsik-status"><i></i><span>Проверяем…</span></span>
 </div>
 <div class="live-card-bottom">
-<span>Открыть Twitch</span><span aria-hidden="true">↗</span>
+<span>Открыть Twitch</span><svg class="chevron chevron-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg>
 </div>
 </a>
 </div>
@@ -247,30 +248,30 @@
 <div class="docs-main">
 <section aria-label="Возможности сервера" class="rules reveal" id="guide-article">
 <article class="docs-panel" id="guide-mods"><span class="kicker">ВОЗМОЖНОСТИ</span><h2>Моды для игры</h2><p class="docs-lead">Для голосового общения и экранов в игре установите два мода.</p>
-<div class="docs-card"><h3>Simple Voice Chat</h3><p>Голосовое общение с игроками поблизости.</p><a href="https://modrinth.com/mod/simple-voice-chat" target="_blank" rel="noopener noreferrer">Страница загрузки ↗</a></div>
-<div class="docs-card"><h3>Dream Displays</h3><p>Просмотр игровых экранов.</p><a href="https://modrinth.com/mod/dreamdisplays" target="_blank" rel="noopener noreferrer">Страница загрузки ↗</a></div>
+<div class="docs-card"><h3>Simple Voice Chat</h3><p>Голосовое общение с игроками поблизости.</p><a href="https://modrinth.com/mod/simple-voice-chat" target="_blank" rel="noopener noreferrer">Страница загрузки <svg class="chevron chevron-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></a></div>
+<div class="docs-card"><h3>Dream Displays</h3><p>Просмотр игровых экранов.</p><a href="https://modrinth.com/mod/dreamdisplays" target="_blank" rel="noopener noreferrer">Страница загрузки <svg class="chevron chevron-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></a></div>
 <p class="docs-note">На странице каждого мода выберите файл для своей версии Minecraft и загрузчика.</p></article>
 <article class="docs-panel" id="guide-shops"><span class="kicker">ВОЗМОЖНОСТИ</span><h2>Свои магазины</h2><p class="docs-lead">Продавайте предметы другим игрокам через сундук, бочку или шалкеровый ящик.</p>
 <div class="docs-card"><h3>Как открыть магазин</h3><ol><li>Поставьте пустой одиночный контейнер.</li><li>Введите <code>/shop create &lt;название&gt;</code>.</li><li>В течение минуты нажмите ПКМ на контейнер.</li></ol></div>
 <div class="docs-card"><h3>Как выставить товар</h3><ol><li>Возьмите пачку предметов в основную руку.</li><li>Укажите цену <strong>за всю пачку</strong>: <code>/shop price &lt;число&gt;</code>.</li><li>Откройте свой магазин и положите пачку в свободный слот или используйте Shift-клик.</li></ol><p>Без назначенной цены магазин товар не примет.</p></div>
 <div class="docs-card"><h3>Полезные команды</h3><ul><li><code>/shop prices</code> — минимальные цены.</li><li><code>/shop seller</code> — свои магазины и дополнительные места.</li><li><code>/shop address &lt;адрес&gt;</code> — адрес магазина, на который смотрите.</li><li><code>/shop withdraw</code> или Shift + ПКМ — забрать выручку.</li></ul></div>
-<div class="docs-card"><h3>Лимиты и правила</h3><ul><li>Без Plus: 3 бесплатных магазина, максимум 10.</li><li>С Plus: 10 бесплатных магазинов, максимум 50.</li><li>Дополнительный магазин стоит от 192 АР; каждый следующий на 64 АР дороже.</li><li>Магазин должен быть доступен покупателям. На чужой территории нужно разрешение владельца.</li><li>Торговля ниже минимальной цены и за реальные деньги запрещена.</li></ul><a href="#rules-5" data-feed="rules">Все правила торговли →</a></div></article>
+<div class="docs-card"><h3>Лимиты и правила</h3><ul><li>Без Plus: 3 бесплатных магазина, максимум 10.</li><li>С Plus: 10 бесплатных магазинов, максимум 50.</li><li>Дополнительный магазин стоит от 192 АР; каждый следующий на 64 АР дороже.</li><li>Магазин должен быть доступен покупателям. На чужой территории нужно разрешение владельца.</li><li>Торговля ниже минимальной цены и за реальные деньги запрещена.</li></ul><a href="#rules-5" data-feed="rules">Все правила торговли <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></a></div></article>
 <article class="docs-panel" id="guide-towns"><span class="kicker">ВОЗМОЖНОСТИ</span><h2>Города</h2><p class="docs-lead">Объединяйтесь с игроками, управляйте городом и общайтесь в отдельном чате.</p>
 <div class="docs-card"><h3>Создание и регистрация</h3><ol><li>Введите <code>/town create &lt;название&gt;</code>. Название: от 3 до 24 символов.</li><li>Соберите 10 участников вместе с мэром.</li><li>Введите <code>/town register &lt;тег&gt;</code>. Тег: от 1 до 4 букв; регистрация сейчас автоматическая.</li></ol><p>Лимит жителей и заместителей не установлен.</p></div>
 <div class="docs-card"><h3>Приглашения и общение</h3><ul><li><code>/town invite &lt;игрок&gt;</code> — пригласить игрока, который сейчас на Survival. Приглашение действует 5 минут.</li><li><code>/town invites</code>, <code>/town accept</code>, <code>/town deny</code> — посмотреть, принять или отклонить приглашение.</li><li>Начните сообщение с <code>?</code>, чтобы написать в городской чат.</li></ul></div>
 <div class="docs-card"><h3>Управление</h3><ul><li><code>/town list</code>, <code>/town info</code>, <code>/town leave</code> — список, сведения и выход.</li><li><code>/town kick</code>, <code>/town promote</code>, <code>/town demote</code> — управление жителями.</li><li><code>/town description</code>, <code>/town rename</code>, <code>/town flag</code> — оформление города.</li><li><code>/town transfer</code>, <code>/town delete</code> — передача и удаление города.</li></ul><p>Полный список команд: <code>/town help</code>.</p></div>
-<p class="docs-note">Городу нужны свои правила в книге. Унии заключаются письменным соглашением глав; войны возможны только с согласия сторон и одобрения администрации. После выхода из города есть 3 дня, чтобы забрать вещи.</p><a href="#rules-6" data-feed="rules">Правила городов →</a></article>
+<p class="docs-note">Городу нужны свои правила в книге. Унии заключаются письменным соглашением глав; войны возможны только с согласия сторон и одобрения администрации. После выхода из города есть 3 дня, чтобы забрать вещи.</p><a href="#rules-6" data-feed="rules">Правила городов <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></a></article>
 <article class="docs-panel" id="guide-plus"><span class="kicker">ВОЗМОЖНОСТИ</span><h2>Подписка Plus</h2><p class="docs-lead">Дополнительные настройки персонажа и удобства для игры.</p>
 <div class="docs-card"><h3>Внешний вид и чат</h3><ul><li><code>/size</code> — изменить размер персонажа.</li><li><code>/color</code> — изменить цвет ника.</li><li><code>/enter</code> и <code>/exit</code> — настроить сообщения входа и выхода.</li><li>Цветной чат и теги <code>item</code>, <code>online</code>, <code>random</code>, <code>cords</code>, <code>exp</code>, <code>ping</code>, <code>Plus</code>.</li></ul></div>
 <div class="docs-card"><h3>Удобства в игре</h3><ul><li>Перенос игроков, мгновенный вход в портал Незера и использование блоков прямо из инвентаря.</li><li><code>/chunks</code> — настроить дальность на Survival до 16 чанков.</li><li>При AFK вас не переносит в Lobby, но игровое время не начисляется.</li></ul></div>
 <div class="docs-card"><h3>Магазины и аккаунт</h3><ul><li>10 бесплатных магазинов, максимум 50.</li><li>При первой выдаче Plus лимит товаров Stallora увеличивается на 7.</li><li>Разрешён один дополнительный аккаунт с суффиксом <code>_tw</code>; Plus должен быть активен на обоих.</li></ul></div>
-<div class="docs-card"><h3>Управление подпиской</h3><ul><li><code>/plus menu</code> — выключать отдельные возможности и управлять своей меткой на карте. Vanish скрывает её всегда.</li><li><code>/plus</code> — срок подписки и ссылка на магазин.</li><li><code>/plus help</code> — подсказка по командам.</li></ul></div><a href="https://lumori.millida.trade/" target="_blank" rel="noopener noreferrer">Условия покупки в магазине ↗</a></article>
+<div class="docs-card"><h3>Управление подпиской</h3><ul><li><code>/plus menu</code> — выключать отдельные возможности и управлять своей меткой на карте. Vanish скрывает её всегда.</li><li><code>/plus</code> — срок подписки и ссылка на магазин.</li><li><code>/plus help</code> — подсказка по командам.</li></ul></div><a href="https://lumori.millida.trade/" target="_blank" rel="noopener noreferrer">Условия покупки в магазине <svg class="chevron chevron-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></a></article>
 <article class="docs-panel" id="guide-emoji"><span class="kicker">ВОЗМОЖНОСТИ</span><h2>Эмодзи и кейсы</h2><p class="docs-lead">Собирайте эмодзи и выбирайте символ для своего профиля.</p>
 <div class="docs-card"><h3>Как пользоваться</h3><ul><li><code>/emoji</code> — посмотреть свою коллекцию.</li><li><code>/emoji set &lt;символ&gt;</code> — выбрать доступный эмодзи.</li><li><code>/emoji cases</code> — посмотреть ключи от кейсов.</li></ul><p>Эмодзи ● есть у каждого игрока. Кейсы открываются у специальных сундуков в Lobby.</p></div>
-<div class="docs-card"><h3>Где голосовать за ключ</h3><p>Бесплатный ключ можно получить за голосование за сервер:</p><ul class="docs-link-list"><li><a href="https://minecraftrating.ru/vote/402561/" target="_blank" rel="noopener noreferrer">MinecraftRating ↗</a></li><li><a href="https://hotmc.ru/vote-293718" target="_blank" rel="noopener noreferrer">HotMC ↗</a></li><li><a href="https://top-minecrafter.com/server/lumori/" target="_blank" rel="noopener noreferrer">Top-Minecrafter ↗</a></li></ul></div></article>
+<div class="docs-card"><h3>Где голосовать за ключ</h3><p>Бесплатный ключ можно получить за голосование за сервер:</p><ul class="docs-link-list"><li><a href="https://minecraftrating.ru/vote/402561/" target="_blank" rel="noopener noreferrer">MinecraftRating <svg class="chevron chevron-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></a></li><li><a href="https://hotmc.ru/vote-293718" target="_blank" rel="noopener noreferrer">HotMC <svg class="chevron chevron-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></a></li><li><a href="https://top-minecrafter.com/server/lumori/" target="_blank" rel="noopener noreferrer">Top-Minecrafter <svg class="chevron chevron-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></a></li></ul></div></article>
 <article class="docs-panel" id="guide-account"><span class="kicker">ВОЗМОЖНОСТИ</span><h2>Перепривязка аккаунта</h2><p class="docs-lead">Смена Minecraft-ника и Discord-аккаунта выполняется через код подтверждения.</p>
 <div class="docs-card"><h3>Сменить Minecraft-ник</h3><ol><li>Убедитесь, что прежний ник офлайн.</li><li>Войдите под новым свободным ником и получите шестизначный код.</li><li>Отправьте код в канал <code>#отправь-код-сюда</code> со своего уже привязанного Discord-аккаунта.</li></ol><p>Игровые данные сохраняются. Между сменами ника действует пауза 7 дней.</p></div>
-<div class="docs-card"><h3>Сменить Discord</h3><ol><li>Подтвердите вход в Lobby и введите <code>/lumoriauth discord</code>.</li><li>Отправьте показанный восьмизначный код в тот же канал с <strong>нового</strong> Discord-аккаунта.</li><li>Войдите в Minecraft заново и подтвердите вход через новый Discord.</li></ol></div><a href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Открыть Discord ↗</a></article>
+<div class="docs-card"><h3>Сменить Discord</h3><ol><li>Подтвердите вход в Lobby и введите <code>/lumoriauth discord</code>.</li><li>Отправьте показанный восьмизначный код в тот же канал с <strong>нового</strong> Discord-аккаунта.</li><li>Войдите в Minecraft заново и подтвердите вход через новый Discord.</li></ol></div><a href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Открыть Discord <svg class="chevron chevron-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></a></article>
 <article class="docs-panel" id="guide-light"><span class="kicker">ВОЗМОЖНОСТИ</span><h2>Блок света</h2><p class="docs-lead">Схема крафта блока света.</p>
 <figure class="docs-recipe"><img src="assets/site/light-block-recipe.png" width="249" height="135" alt="Рецепт блока света: пыль светокамня в верхней центральной ячейке, кварц по краям среднего ряда, факел в центре" loading="lazy"/><figcaption>Пыль светокамня сверху; кварц, факел, кварц — в среднем ряду.</figcaption></figure>
 <p class="docs-note">Наличие рецепта на работающем сервере пока не подтверждено. Если крафт не срабатывает, сообщите администрации в <a href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Discord</a>.</p></article>
@@ -688,62 +689,69 @@
 </div>
 <p class="footer-copyright">© <span id="year"></span> Lumori</p>
 </footer>
-<dialog class="play-dialog" id="play-dialog" aria-label="Начать играть с нами">
+<dialog class="play-dialog" id="play-dialog" aria-labelledby="play-dialog-title">
 <div class="play-dialog-header">
-<h2 id="play-dialog-title">Начать играть с нами</h2>
-<button class="play-back" type="button" aria-label="К выбору изданий" hidden>←</button>
+<h2 id="play-dialog-title">Как зайти на Lumori</h2>
 <form method="dialog"><button class="play-dialog-close" type="submit" aria-label="Закрыть">×</button></form>
 </div>
-<div id="play-editions">
-<div class="play-editions">
-<button class="ghost-btn" type="button" data-edition="java">Java Edition <small>ПК</small></button>
-<button class="ghost-btn" type="button" data-edition="bedrock">Bedrock Edition <small>Телефон</small></button>
-</div>
-</div>
-<div id="play-guide" hidden>
+<nav class="play-progress" aria-label="Шаги подключения">
+<button type="button" class="play-stage" data-play-step="0" aria-current="step"><span>1</span> Сервер</button>
+<button type="button" class="play-stage" data-play-step="1"><span>2</span> Код в Discord</button>
+<button type="button" class="play-stage" data-play-step="2"><span>3</span> Вход</button>
+</nav>
 <div class="play-steps">
-<section class="play-step" hidden>
-<h3 tabindex="-1">Открой добавление сервера</h3>
-<p id="play-java-route">В Minecraft открой «Сетевая игра» и нажми «Добавить сервер».</p>
-<p id="play-bedrock-route" hidden>В Minecraft открой «Играть» → «Серверы» → «Добавить сервер».</p>
-</section>
-<section class="play-step" hidden>
-<h3 tabindex="-1">Введи данные сервера</h3>
-<p>Название сервера — <strong>Lumori</strong>.</p>
+<section class="play-step" aria-labelledby="play-server-title">
+<h3 id="play-server-title" tabindex="-1">Добавь Lumori в Minecraft</h3>
+<div class="play-editions" role="group" aria-label="Издание Minecraft">
+<button type="button" data-edition="java" aria-pressed="true">Java Edition</button>
+<button type="button" data-edition="bedrock" aria-pressed="false">Bedrock Edition</button>
+</div>
+<p id="play-java-route" class="play-route"><strong>Сетевая игра</strong> <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg> <strong>Добавить сервер</strong></p>
+<p id="play-bedrock-route" class="play-route" hidden><strong>Играть</strong> <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg> <strong>Серверы</strong> <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg> <strong>Добавить сервер</strong></p>
+<p>Назови сервер <strong>Lumori</strong> и введи данные:</p>
 <div class="play-addresses">
 <div class="play-address-field">
-<div class="play-address-value"><span>IP-адрес</span><strong id="play-ip">mc.lumori.su</strong></div>
-<button class="play-copy-button" id="play-copy-ip" type="button" aria-label="Скопировать IP-адрес"><span class="btn-icon" aria-hidden="true">⧉</span></button>
+<div class="play-address-value"><span>Адрес</span><strong id="play-ip">mc.lumori.su</strong></div>
+<button class="play-copy-button" id="play-copy-ip" type="button" aria-label="Скопировать адрес">Копировать</button>
 </div>
 <div class="play-address-field" id="play-port-field" hidden>
 <div class="play-address-value"><span>Порт</span><strong id="play-port">12229</strong></div>
-<button class="play-copy-button" id="play-copy-port" type="button" aria-label="Скопировать порт"><span class="btn-icon" aria-hidden="true">⧉</span></button>
+<button class="play-copy-button" id="play-copy-port" type="button" aria-label="Скопировать порт">Копировать</button>
 </div>
 </div>
 <div class="play-copy-status" id="play-copy-status" role="status"></div>
+<p>Сохрани сервер и подключись, чтобы получить код.</p>
 </section>
-<section class="play-step" hidden>
-<h3 tabindex="-1">Подключись к Lumori</h3>
-<p>Сохрани сервер и подключись к <strong>Lumori</strong>.</p>
+<section class="play-step" aria-labelledby="play-code-title" hidden>
+<h3 id="play-code-title" tabindex="-1">Привяжи Discord</h3>
+<p>При первом подключении Minecraft покажет код. Отправь его в канал <strong>#отправь-код-сюда</strong>.</p>
+<a class="play-discord-link" href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Открыть Discord <svg class="chevron chevron-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></a>
+<details class="play-tip"><summary>Код не появился?</summary><p>Если аккаунт уже привязан, переходи к подтверждению входа. Для первой привязки попробуй подключиться снова.</p></details>
 </section>
-<section class="play-step" hidden>
-<h3 tabindex="-1">Отправь код в Discord</h3>
-<p>Отправь код из Minecraft в канал «Отправь код сюда» в <a href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Discord Lumori</a>.</p>
-</section>
-<section class="play-step" hidden>
-<h3 tabindex="-1">Подтверди вход</h3>
-<p>Открой личное сообщение от <strong>Lumori Helper</strong> и нажми <strong>«Подтвердить вход»</strong>.</p>
+<section class="play-step" aria-labelledby="play-confirm-title" hidden>
+<h3 id="play-confirm-title" tabindex="-1">Подтверди вход</h3>
+<ol class="play-checklist">
+<li>После привязки снова подключись к Lumori.</li>
+<li>Открой личное сообщение от <strong>Lumori Helper</strong> в Discord.</li>
+<li>Нажми <strong>«Подтвердить вход»</strong> и вернись в Minecraft.</li>
+</ol>
 </section>
 </div>
 <div class="play-step-nav">
-<button class="play-nav-button" id="play-prev" type="button" aria-label="Предыдущий шаг"><span aria-hidden="true">←</span> Назад</button>
-<span id="play-progress" aria-live="polite"></span>
-<button class="play-nav-button" id="play-next" type="button" aria-label="Следующий шаг">Далее <span aria-hidden="true">→</span></button>
+<button class="play-nav-button" id="play-prev" type="button" hidden><svg class="chevron chevron-left" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg> Назад</button>
+<button class="play-nav-button" id="play-next" type="button"><span>К коду</span> <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></button>
 </div>
+</dialog>
+<dialog class="gallery-viewer" aria-label="Просмотр скриншотов Lumori">
+<div class="gallery-viewer-bar"><span class="gallery-viewer-counter" aria-live="polite"></span><form method="dialog"><button class="play-dialog-close" type="submit" aria-label="Закрыть просмотр">×</button></form></div>
+<div class="gallery-viewer-stage"></div>
+<div class="gallery-viewer-nav">
+<button aria-label="Предыдущий скриншот" class="gallery-arrow gallery-viewer-prev" type="button"><svg class="chevron chevron-left" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></button>
+<button aria-label="Следующий скриншот" class="gallery-arrow gallery-viewer-next" type="button"><svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></button>
 </div>
 </dialog>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
 <script src="config.js"></script>
-<script src="script.js?v=lumori-gallery-1"></script>
+<script src="script.js?v=lumori-join-viewer-1"></script>
 </body>
 </html>
