@@ -49,6 +49,7 @@
 
   const playDialog = $("#play-dialog");
   const playTitle = $("#play-dialog-title");
+  const playBack = $(".play-back");
   const editions = $("#play-editions");
   const playGuide = $("#play-guide");
   const playCopyStatus = $("#play-copy-status");
@@ -82,7 +83,8 @@
   function chooseEdition() {
     editions.hidden = false;
     playGuide.hidden = true;
-    playTitle.textContent = "Начать играть с нами";
+    playTitle.hidden = false;
+    playBack.hidden = true;
     editions.querySelector("button").focus();
   }
 
@@ -96,10 +98,8 @@
   $$("[data-edition]").forEach((button) => {
     button.addEventListener("click", () => {
       const bedrock = button.dataset.edition === "bedrock";
-      playTitle.textContent = bedrock ? "Minecraft: Bedrock Edition" : "Minecraft: Java Edition";
-      $("#play-versions").textContent = bedrock
-        ? "Поддерживаемые версии 26.40–26.66"
-        : "Поддерживаемые версии 1.21.11–26.3. Основная версия сервера 26.3.";
+      playTitle.hidden = true;
+      playBack.hidden = false;
       $("#play-java-route").hidden = bedrock;
       $("#play-bedrock-route").hidden = !bedrock;
       $("#play-port-field").hidden = !bedrock;
@@ -109,7 +109,7 @@
     });
   });
 
-  $(".play-back").addEventListener("click", chooseEdition);
+  playBack.addEventListener("click", chooseEdition);
   $("#play-copy-ip").addEventListener("click", async () => {
     playCopyStatus.textContent = await copyText(ip) ? "IP-адрес скопирован" : "Не удалось скопировать IP-адрес";
   });
@@ -408,137 +408,109 @@
 
 // Список изображений создаётся из содержимого папки assets/gallery при публикации.
 (async () => {
-  let images = [];
   const gallery = document.querySelector('.about-gallery');
-  const lightbox = document.querySelector('#gallery-lightbox');
-  if (!gallery || !lightbox) return;
-  let preview = gallery.querySelector('#gallery-preview');
-  const openButton = gallery.querySelector('.gallery-open');
-  const full = lightbox.querySelector('#lightbox-image');
+  if (!gallery) return;
+  const frame = gallery.querySelector('.gallery-photo-wrap');
+  const status = gallery.querySelector('.gallery-status');
+  const counter = gallery.querySelector('.gallery-counter');
   const dots = gallery.querySelector('.gallery-dots');
+  const previousButton = gallery.querySelector('.gallery-prev');
+  const nextButton = gallery.querySelector('.gallery-next');
   const indicator = document.createElement('span');
   indicator.className = 'gallery-active-indicator';
   indicator.setAttribute('aria-hidden', 'true');
-  let index = 0, shownIndex = 0, timer = null, visible = false;
-  let requestId = 0;
+  indicator.hidden = true;
+
+  let images = [];
+  let preview;
+  let shown = -1;
+  let selected = -1;
+  let request = 0;
+  let loading = false;
+  let visible = false;
+  let timer;
   let finishSlide;
   let indicatorMotion;
-  let neighbors = new Map();
-  let previousFocus = null, previousOverflow = '';
-  const intervalMs = 3000;
+  const dotButtons = [];
+  const pendingImages = new Map();
   const slideOptions = { duration: 500, easing: 'cubic-bezier(.33,0,.25,1)' };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const compactViewport = window.matchMedia('(max-width: 920px)');
 
-  preview.loading = 'eager';
+  function updateIndicator(animate = false) {
+    const button = dotButtons[shown];
+    if (!button) return;
+    const size = 8;
+    const left = button.offsetLeft + (button.offsetWidth - size) / 2;
+    const top = button.offsetTop + button.offsetHeight / 2;
+    const current = getComputedStyle(indicator);
+    const oldLeft = Number.parseFloat(current.left);
+    const oldTop = Number.parseFloat(current.top);
+    const oldWidth = Number.parseFloat(current.width);
+    indicatorMotion?.cancel();
+    indicator.style.left = `${left}px`;
+    indicator.style.top = `${top}px`;
 
-  function render() {
-    if (!images.length) return;
-    const src = images[shownIndex];
-    if (preview.getAttribute('src') !== src) preview.src = src;
-    preview.alt = `Скриншот сервера Lumori ${shownIndex + 1}`;
-    gallery.querySelector('.gallery-counter').textContent = `${shownIndex + 1} / ${images.length}`;
-  }
-
-  function renderFull() {
-    full.src = images[index];
-    full.alt = `Скриншот сервера Lumori ${index + 1}`;
-    lightbox.querySelector('.lightbox-counter').textContent = `${index + 1} / ${images.length}`;
-  }
-
-  function buildDots() {
-    images.forEach((_, i) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'gallery-dot' + (i === index ? ' active' : '');
-      button.setAttribute('aria-label', `Изображение ${i + 1}`);
-      if (i === index) button.setAttribute('aria-current', 'true');
-      button.addEventListener('click', () => {
-        selectImage(i, i > index ? 1 : -1);
-        restartAuto();
-      });
-      dots.append(button);
-    });
-    dots.append(indicator);
-    setIndicator(index);
-  }
-  function setIndicator(target, animate = false) {
-    const button = dots.querySelectorAll('.gallery-dot')[target];
-    if (button) {
-      const nextLeft = button.offsetLeft + (button.offsetWidth - 8) / 2;
-      const nextTop = button.offsetTop + button.offsetHeight / 2;
-      const previous = getComputedStyle(indicator);
-      const left = Number.parseFloat(previous.left);
-      const top = Number.parseFloat(previous.top);
-      const width = Number.parseFloat(previous.width);
-      indicatorMotion?.cancel();
-      indicator.style.left = `${nextLeft}px`;
-      indicator.style.top = `${nextTop}px`;
-      if (animate && [left, top, width].every(Number.isFinite)) {
-        const frames = [{ left: `${left}px`, top: `${top}px`, width: `${width}px` }];
-        if (top === nextTop && left !== nextLeft) {
-          const start = Math.min(left, nextLeft);
-          const end = Math.max(left + width, nextLeft + 8);
-          frames.push({ left: `${start}px`, top: `${top}px`, width: `${end - start}px`, offset: .5 });
-        }
-        frames.push({ left: `${nextLeft}px`, top: `${nextTop}px`, width: '8px' });
-        indicatorMotion = indicator.animate(frames, slideOptions);
-      }
+    if (animate && !indicator.hidden && oldTop === top && oldLeft !== left) {
+      const start = Math.min(oldLeft, left);
+      const end = Math.max(oldLeft + oldWidth, left + size);
+      indicatorMotion = indicator.animate([
+        { left: `${oldLeft}px`, width: `${oldWidth}px` },
+        { left: `${start}px`, width: `${end - start}px`, offset: .5 },
+        { left: `${left}px`, width: `${size}px` }
+      ], slideOptions);
     }
-    dots.querySelectorAll('.gallery-dot').forEach((dot, i) => {
-      dot.classList.toggle('active', i === target);
-      if (i === target) dot.setAttribute('aria-current', 'true');
+    indicator.hidden = false;
+    dotButtons.forEach((dot, i) => {
+      dot.classList.toggle('active', i === shown);
+      if (i === shown) dot.setAttribute('aria-current', 'true');
       else dot.removeAttribute('aria-current');
     });
   }
-  if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(() => setIndicator(shownIndex));
-    observer.observe(dots);
-  }
-  function stopAuto() { if (timer !== null) clearInterval(timer); timer = null; }
-  function startAuto() {
-    stopAuto();
-    if (!visible || document.hidden || !lightbox.hidden || images.length < 2 || compactViewport.matches) return;
-    timer = window.setInterval(() => move(1), intervalMs);
-  }
-  function restartAuto() { startAuto(); }
 
-  function normalizeIndex(position) {
-    return (position + images.length) % images.length;
-  }
-
-  function preloadNeighbors() {
-    const adjacent = new Map();
-    for (const direction of [-1, 1]) {
-      const src = images[normalizeIndex(index + direction)];
-      if (!src || src === images[index] || adjacent.has(src)) continue;
-      const image = neighbors.get(src) || new Image();
-      if (!image.getAttribute('src')) {
-        image.fetchPriority = 'low';
-        image.src = src;
-      }
-      adjacent.set(src, image);
+  function scheduleAuto() {
+    window.clearTimeout(timer);
+    if (!loading && visible && !document.hidden && images.length > 1 && !compactViewport.matches) {
+      timer = window.setTimeout(() => move(1), 5000);
     }
-    neighbors = adjacent;
+  }
+
+  function loadImage(src) {
+    if (pendingImages.has(src)) return pendingImages.get(src);
+    const image = new Image();
+    image.decoding = 'async';
+    let timeout;
+    const expiry = new Promise((_, reject) => {
+      timeout = window.setTimeout(() => {
+        image.removeAttribute('src');
+        reject(new Error('Image loading timed out'));
+      }, 12000);
+    });
+    image.src = src;
+    const result = Promise.race([image.decode(), expiry]).then(() => image).finally(() => {
+      window.clearTimeout(timeout);
+      pendingImages.delete(src);
+    });
+    pendingImages.set(src, result);
+    return result;
   }
 
   function showFrame(next, target, direction) {
     finishSlide?.();
     const previous = preview;
-    previous.removeAttribute('id');
-    next.id = 'gallery-preview';
     preview = next;
-    openButton.insertBefore(next, previous);
-    shownIndex = target;
-    render();
+    preview.className = 'gallery-preview';
+    preview.alt = `Скриншот сервера Lumori ${target + 1}`;
+    frame.prepend(preview);
+    shown = target;
+    counter.textContent = `${target + 1} / ${images.length}`;
 
-    const animate = lightbox.hidden && !reducedMotion.matches && typeof next.animate === 'function';
-    setIndicator(target, animate);
+    const animate = previous && !reducedMotion.matches && typeof next.animate === 'function';
+    updateIndicator(animate);
     if (!animate) {
-      previous.remove();
+      previous?.remove();
       return;
     }
-    previous.className = 'gallery-outgoing';
     previous.setAttribute('aria-hidden', 'true');
     const from = direction > 0 ? '100%' : '-100%';
     const to = direction > 0 ? '-100%' : '100%';
@@ -555,103 +527,101 @@
   }
 
   async function selectImage(target, direction) {
-    if (!images.length || target === index) return;
-    index = target;
-    const request = ++requestId;
-    if (!lightbox.hidden) renderFull();
-    if (target === shownIndex) {
-      preloadNeighbors();
+    if (loading && target === selected) return;
+    selected = target;
+    const currentRequest = ++request;
+    if (target === shown) {
+      loading = false;
+      status.hidden = true;
+      scheduleAuto();
       return;
     }
 
-    const src = images[target];
-    const next = neighbors.get(src) || new Image();
-    neighbors.delete(src);
-    next.fetchPriority = 'high';
-    if (!next.getAttribute('src')) next.src = src;
-    preloadNeighbors();
+    loading = true;
+    scheduleAuto();
+    status.hidden = false;
+    status.textContent = `Загрузка скриншота ${target + 1} из ${images.length}…`;
     try {
-      if (!next.complete || !next.naturalWidth) await next.decode();
-      if (request === requestId) showFrame(next, target, direction);
+      const next = await loadImage(images[target]);
+      if (currentRequest !== request) return;
+      showFrame(next, target, direction);
+      status.hidden = true;
     } catch {
-      if (request === requestId) {
-        index = shownIndex;
-        if (!lightbox.hidden) renderFull();
-        preloadNeighbors();
+      if (currentRequest !== request) return;
+      status.textContent = 'Не удалось загрузить скриншот. Попробуйте выбрать его снова или переключиться на другой.';
+    } finally {
+      if (currentRequest === request) {
+        loading = false;
+        scheduleAuto();
       }
     }
   }
 
   function move(direction) {
-    if (images.length > 1) selectImage(normalizeIndex(index + direction), direction);
+    if (images.length < 2) return;
+    selectImage((selected + direction + images.length) % images.length, direction);
   }
-  gallery.querySelector('.gallery-prev').addEventListener('click', () => { move(-1); restartAuto(); });
-  gallery.querySelector('.gallery-next').addEventListener('click', () => { move(1); restartAuto(); });
-  openButton.addEventListener('click', () => {
-    if (!images.length) return;
-    previousFocus = document.activeElement;
-    previousOverflow = document.body.style.overflow;
-    stopAuto();
-    lightbox.hidden = false;
-    document.body.style.overflow = 'hidden';
-    renderFull();
-    lightbox.querySelector('.lightbox-close').focus();
+
+  previousButton.addEventListener('click', () => move(-1));
+  nextButton.addEventListener('click', () => move(1));
+  gallery.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    move(event.key === 'ArrowLeft' ? -1 : 1);
   });
-  function close() {
-    lightbox.hidden = true;
-    full.removeAttribute('src');
-    document.body.style.overflow = previousOverflow;
-    previousFocus?.focus();
-    startAuto();
-  }
-  lightbox.querySelector('.lightbox-close').addEventListener('click', close);
-  lightbox.querySelector('.lightbox-prev').addEventListener('click', () => move(-1));
-  lightbox.querySelector('.lightbox-next').addEventListener('click', () => move(1));
-  lightbox.addEventListener('click', e => { if (e.target === lightbox) close(); });
-  document.addEventListener('keydown', e => {
-    if (lightbox.hidden) return;
-    if (e.key === 'Escape') { e.preventDefault(); close(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
-  });
-  for (const element of [gallery, lightbox]) {
-    let touchX = null;
-    element.addEventListener('touchstart', e => { touchX = e.changedTouches[0].screenX; }, { passive: true });
-    element.addEventListener('touchend', e => {
-      if (touchX === null) return;
-      const delta = e.changedTouches[0].screenX - touchX;
-      if (Math.abs(delta) > 45) { move(delta > 0 ? -1 : 1); if (element === gallery) restartAuto(); }
-      touchX = null;
-    }, { passive: true });
+
+  let touchStart;
+  frame.addEventListener('touchstart', event => { touchStart = event.changedTouches[0]; }, { passive: true });
+  frame.addEventListener('touchcancel', () => { touchStart = undefined; }, { passive: true });
+  frame.addEventListener('touchend', event => {
+    if (!touchStart) return;
+    const touch = event.changedTouches[0];
+    const delta = touch.clientX - touchStart.clientX;
+    if (Math.abs(delta) > 45 && Math.abs(delta) > Math.abs(touch.clientY - touchStart.clientY)) {
+      move(delta > 0 ? -1 : 1);
+    }
+    touchStart = undefined;
+  }, { passive: true });
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => updateIndicator()).observe(dots);
   }
   if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      visible = entries[0].isIntersecting;
-      if (visible) startAuto(); else stopAuto();
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      scheduleAuto();
     }, { threshold: 0.25 });
     observer.observe(gallery);
-  } else { visible = true; startAuto(); }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopAuto(); else startAuto(); });
-  if (compactViewport.addEventListener) compactViewport.addEventListener('change', restartAuto);
-  else compactViewport.addListener(restartAuto);
+  } else {
+    visible = true;
+  }
+  document.addEventListener('visibilitychange', scheduleAuto);
+  compactViewport.addEventListener('change', scheduleAuto);
+
   try {
     const response = await fetch('assets/gallery/index.json', { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const manifest = await response.json();
     if (!Array.isArray(manifest)) throw new Error('Некорректный список галереи');
-    images = [...new Set(manifest.filter((path) => typeof path === 'string' && path.startsWith('assets/gallery/')))];
-    if (images.length) {
-      buildDots();
-      openButton.disabled = false;
-      render();
-      preloadNeighbors();
-      startAuto();
-    } else {
-      gallery.querySelector('.gallery-counter').textContent = 'Нет изображений';
+    images = [...new Set(manifest.filter(path => typeof path === 'string' && path.startsWith('assets/gallery/')))];
+    if (!images.length) {
+      status.textContent = 'Нет изображений';
+      return;
     }
+    images.forEach((_, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'gallery-dot';
+      button.setAttribute('aria-label', `Изображение ${i + 1}`);
+      button.addEventListener('click', () => selectImage(i, i > selected ? 1 : -1));
+      dotButtons.push(button);
+    });
+    dots.append(...dotButtons, indicator);
+    previousButton.disabled = nextButton.disabled = images.length < 2;
+    selectImage(0, 1);
   } catch (error) {
     console.warn('Не удалось загрузить галерею:', error);
-    gallery.querySelector('.gallery-counter').textContent = 'Галерея недоступна';
+    status.textContent = 'Галерея недоступна';
   }
 })();
 

@@ -10,7 +10,7 @@
 <link href="assets/site/lumori-planet.png" rel="icon"/>
 <link as="image" href="assets/site/lumori-hero.png" media="(min-width: 921px)" rel="preload"/>
 <link as="image" href="assets/site/mobile/lumori-hero.webp" media="(max-width: 920px)" rel="preload"/>
-<link href="styles.css?v=lumori-discord-2" rel="stylesheet"/>
+<link href="styles.css?v=lumori-gallery-1" rel="stylesheet"/>
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg"></div>
@@ -107,7 +107,17 @@
 <h2 id="about-title">Сервер, который не стоит на месте.</h2>
 <p>Lumori - это ванильный Minecraft сервер. Здесь можно строить, исследовать мир, знакомиться с людьми и просто играть в своём темпе.<br/><br/>Параллельно на сервере будут появляться и развиваться мини-игры - отдельные активности, к которым можно возвращаться между большими приключениями в основном мире.</p>
 </div>
-<div aria-label="Галерея скриншотов сервера" class="about-gallery"><div class="gallery-top"><span class="kicker">ГАЛЕРЕЯ</span><span aria-live="polite" class="gallery-counter">Загрузка...</span></div><div class="gallery-photo-wrap"><button aria-label="Открыть изображение на весь экран" class="gallery-open" title="Открыть на весь экран" type="button" disabled><img alt="" decoding="async" id="gallery-preview" loading="lazy"/><span aria-hidden="true" class="gallery-expand">⛶</span></button></div><div class="gallery-controls"><button aria-label="Предыдущий скриншот" class="gallery-arrow gallery-prev" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12 15 19"/></svg></button><div aria-label="Выбор изображения" class="gallery-dots"></div><button aria-label="Следующий скриншот" class="gallery-arrow gallery-next" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></button></div></div></div>
+<div aria-label="Галерея скриншотов сервера" class="about-gallery">
+<div class="gallery-top"><span class="kicker">ГАЛЕРЕЯ</span><span class="gallery-counter"></span></div>
+<div class="gallery-photo-wrap">
+<p class="gallery-status" role="status">Загрузка галереи…</p>
+</div>
+<div class="gallery-controls">
+<button aria-label="Предыдущий скриншот" class="gallery-arrow gallery-prev" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12 15 19"/></svg></button>
+<div aria-label="Выбор изображения" class="gallery-dots"></div>
+<button aria-label="Следующий скриншот" class="gallery-arrow gallery-next" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></button>
+</div>
+</div></div>
 </section>
 <section class="server-age section-shell reveal" aria-labelledby="server-age-title">
   <div class="server-age-card">
@@ -678,21 +688,19 @@
 </div>
 <p class="footer-copyright">© <span id="year"></span> Lumori</p>
 </footer>
-<dialog class="play-dialog" id="play-dialog" aria-labelledby="play-dialog-title">
+<dialog class="play-dialog" id="play-dialog" aria-label="Начать играть с нами">
 <div class="play-dialog-header">
-<h2 id="play-dialog-title" tabindex="-1">Начать играть с нами</h2>
+<h2 id="play-dialog-title">Начать играть с нами</h2>
+<button class="play-back" type="button" aria-label="К выбору изданий" hidden>←</button>
 <form method="dialog"><button class="play-dialog-close" type="submit" aria-label="Закрыть">×</button></form>
 </div>
 <div id="play-editions">
-<p class="play-edition-prompt">Выберите свою версию Minecraft.</p>
 <div class="play-editions">
 <button class="ghost-btn" type="button" data-edition="java">Java Edition <small>ПК</small></button>
 <button class="ghost-btn" type="button" data-edition="bedrock">Bedrock Edition <small>Телефон</small></button>
 </div>
 </div>
 <div id="play-guide" hidden>
-<button class="play-back" type="button">К выбору версии</button>
-<p id="play-versions"></p>
 <div class="play-steps">
 <section class="play-step" hidden>
 <h3 tabindex="-1">Открой добавление сервера</h3>
@@ -701,7 +709,7 @@
 </section>
 <section class="play-step" hidden>
 <h3 tabindex="-1">Введи данные сервера</h3>
-<p>В поле «Название сервера» введи <strong>Lumori</strong>. Скопируй данные ниже в соответствующие поля Minecraft.</p>
+<p>Название сервера — <strong>Lumori</strong>.</p>
 <div class="play-addresses">
 <div class="play-address-field">
 <div class="play-address-value"><span>IP-адрес</span><strong id="play-ip">mc.lumori.su</strong></div>
@@ -716,11 +724,11 @@
 </section>
 <section class="play-step" hidden>
 <h3 tabindex="-1">Подключись к Lumori</h3>
-<p>Сохрани сервер, выбери <strong>Lumori</strong> в списке и подключись к нему.</p>
+<p>Сохрани сервер и подключись к <strong>Lumori</strong>.</p>
 </section>
 <section class="play-step" hidden>
 <h3 tabindex="-1">Отправь код в Discord</h3>
-<p>Возьми код, который появится в Minecraft. Открой <a href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Discord Lumori</a> и отправь его в канал «Отправь код сюда».</p>
+<p>Отправь код из Minecraft в канал «Отправь код сюда» в <a href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Discord Lumori</a>.</p>
 </section>
 <section class="play-step" hidden>
 <h3 tabindex="-1">Подтверди вход</h3>
@@ -732,11 +740,10 @@
 <span id="play-progress" aria-live="polite"></span>
 <button class="play-nav-button" id="play-next" type="button" aria-label="Следующий шаг">Далее <span aria-hidden="true">→</span></button>
 </div>
-<p class="play-help">За помощью можно обратиться в наш <a href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Discord-сервер</a> и создать тикет в разделе «Поддержка».</p>
 </div>
 </dialog>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
-<div aria-label="Галерея Lumori" aria-modal="true" class="gallery-lightbox" hidden="" id="gallery-lightbox" role="dialog"><div class="lightbox-header"><span>Галерея Lumori</span><span aria-live="polite" class="lightbox-counter"></span><button aria-label="Закрыть галерею" class="lightbox-close" type="button">✕</button></div><button aria-label="Предыдущее изображение" class="lightbox-arrow lightbox-prev" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12 15 19"/></svg></button><img alt="" id="lightbox-image"/><button aria-label="Следующее изображение" class="lightbox-arrow lightbox-next" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></button></div><script src="config.js"></script>
-<script src="script.js?v=lumori-footer-motion-4"></script>
+<script src="config.js"></script>
+<script src="script.js?v=lumori-gallery-1"></script>
 </body>
 </html>
