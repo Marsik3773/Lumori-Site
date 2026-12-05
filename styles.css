@@ -1621,13 +1621,13 @@ body > .lumori-sky i:nth-child(24){left:11%;top:94%;animation-duration:27s;anima
 }
 
 /* Make Discord invitation links recognizable in the rules. */
-:is(.rule-text, .guide-content, .docs-panel, .docs-note) a[href^="https://discord.gg/"]:not(.primary-btn):not(.play-discord-link):not(.social-icon-btn) {
+:is(.rule-text, .rule-list, .guide-content, .docs-panel, .docs-note) a[href^="https://discord.gg/"]:not(.primary-btn):not(.play-discord-link):not(.social-icon-btn) {
   color: var(--pink);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
-:is(.rule-text, .guide-content, .docs-panel, .docs-note) a[href^="https://discord.gg/"]:not(.primary-btn):not(.play-discord-link):not(.social-icon-btn):hover,
-:is(.rule-text, .guide-content, .docs-panel, .docs-note) a[href^="https://discord.gg/"]:not(.primary-btn):not(.play-discord-link):not(.social-icon-btn):focus-visible {
+:is(.rule-text, .rule-list, .guide-content, .docs-panel, .docs-note) a[href^="https://discord.gg/"]:not(.primary-btn):not(.play-discord-link):not(.social-icon-btn):hover,
+:is(.rule-text, .rule-list, .guide-content, .docs-panel, .docs-note) a[href^="https://discord.gg/"]:not(.primary-btn):not(.play-discord-link):not(.social-icon-btn):focus-visible {
   color: #ffd2e2;
 }
