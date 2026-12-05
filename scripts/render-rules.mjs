@@ -17,13 +17,23 @@ function escapeHtml(text) {
 }
 
 // Small, deliberately limited Markdown format: headings, paragraphs, bullet
-// lists, bold and inline code. Raw HTML is always escaped.
+// lists, bold, inline code and HTTPS Discord invitations. Raw HTML is always escaped.
 function inline(text) {
   return text.split(/(`[^`]+`)/g).map((part) => {
     if (part.startsWith('`') && part.endsWith('`')) {
       return `<code>${escapeHtml(part.slice(1, -1))}</code>`;
     }
-    return escapeHtml(part).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    // Only HTTPS Discord invitations are supported; escape labels and URLs.
+    const link = /\[([^\]\r\n]+)\]\((https:\/\/discord\.gg\/[A-Za-z0-9_-]+)\)/g;
+    const formatText = (value) => escapeHtml(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    let result = '';
+    let cursor = 0;
+    for (const match of part.matchAll(link)) {
+      result += formatText(part.slice(cursor, match.index));
+      result += '<a href="' + escapeHtml(match[2]) + '" target="_blank" rel="noopener noreferrer">' + formatText(match[1]) + '</a>';
+      cursor = match.index + match[0].length;
+    }
+    return result + formatText(part.slice(cursor));
   }).join('');
 }
 
