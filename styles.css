@@ -1619,3 +1619,15 @@ body > .lumori-sky i:nth-child(24){left:11%;top:94%;animation-duration:27s;anima
   .discord-card { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .discord-widget { justify-self: center; }
 }
+
+/* Make Discord invitation links recognizable in the rules. */
+.rule-text a[href^="https://discord.gg/"] {
+  color: var(--pink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.rule-text a[href^="https://discord.gg/"]:hover,
+.rule-text a[href^="https://discord.gg/"]:focus-visible {
+  color: #ffd2e2;
+}
