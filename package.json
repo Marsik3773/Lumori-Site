@@ -1,0 +1,10 @@
+{
+  "name": "lumori-site",
+  "private": true,
+  "scripts": {
+    "gallery": "node scripts/generate-gallery-manifest.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.34.5"
+  }
+}

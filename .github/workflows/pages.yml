@@ -18,6 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
+      - run: npm ci --no-audit --no-fund
       - name: Prepare site and gallery list
         run: |
           mkdir _site

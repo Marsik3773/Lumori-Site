@@ -17,6 +17,35 @@
   const ip = cfg.serverIp || "mc.lumori.su";
   $("#server-ip") && ($("#server-ip").textContent = ip);
   $("#server-ip-bottom").textContent = ip;
+  if (cfg.version) $("#server-version").textContent = cfg.version;
+
+  const menuToggle = $(".menu-toggle");
+  const header = $(".topbar");
+  const compact = matchMedia("(max-width: 920px)");
+  function setMenu(open) {
+    menuToggle.setAttribute("aria-expanded", String(open));
+  }
+  menuToggle.addEventListener("click", () => setMenu(menuToggle.getAttribute("aria-expanded") !== "true"));
+  header.querySelectorAll("a").forEach(link => link.addEventListener("click", () => setMenu(false)));
+  document.addEventListener("click", event => {
+    if (!header.contains(event.target)) setMenu(false);
+  });
+  header.addEventListener("focusout", event => {
+    if (!header.contains(event.relatedTarget)) setMenu(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+      setMenu(false);
+      menuToggle.focus();
+    }
+  });
+  compact.addEventListener("change", () => setMenu(false));
+  const measureHeader = () => {
+    const gap = header.offsetHeight + parseFloat(getComputedStyle(header).top) + 16;
+    document.documentElement.style.setProperty("--header-gap", gap + "px");
+  };
+  measureHeader();
+  if ("ResizeObserver" in window) new ResizeObserver(measureHeader).observe(header);
 
   async function copyText(value) {
     try {
@@ -56,7 +85,7 @@
   const playSteps = $$(".play-step");
   const playPrev = $("#play-prev");
   const playNext = $("#play-next");
-  const nextLabels = ["К коду", "К подтверждению", "Готово"];
+  const nextLabels = ["К коду", "К входу", "Готово"];
   let playStep = 0;
 
   function showPlayStep(step) {
@@ -72,6 +101,7 @@
     playNext.querySelector("svg").classList.toggle("is-hidden", last);
     playCopyStatus.textContent = "";
     playDialog.scrollTop = 0;
+    playDialog.querySelector(".play-steps").scrollTop = 0;
     playSteps[step].querySelector("h3").focus({ preventScroll: true });
   }
 
@@ -203,6 +233,8 @@
 
 
   // Проверяем указанный Minecraft-сервер через публичный API из браузера.
+  const playerForms = new Intl.PluralRules("ru");
+  const playerNames = { one: "игрок", few: "игрока", many: "игроков" };
   async function checkServerStatus() {
     const status = $("#server-status");
     const text = $("#server-status-text");
@@ -229,8 +261,8 @@
       if (data.online === true) {
         const players = data.players?.online;
         setServerStatus("online", Number.isInteger(players) && players >= 0
-          ? `Сервер онлайн · Игроков: ${players}`
-          : "Сервер онлайн · Число игроков недоступно");
+          ? `${players} ${playerNames[playerForms.select(players)]} онлайн`
+          : "Сервер онлайн");
       } else if (data.online === false) {
         setServerStatus("offline", "Сервер офлайн");
       } else {
@@ -238,7 +270,7 @@
       }
     } catch (error) {
       console.warn("Не удалось проверить Minecraft-сервер:", error);
-      setServerStatus("error", "Статус сервера недоступен");
+      setServerStatus("error", "Статус недоступен");
     } finally {
       clearTimeout(timeout);
     }
@@ -355,14 +387,13 @@
     guidePanels.forEach((panel) => { panel.hidden = panel.id !== guideId; });
     rulePanels.forEach((panel) => { panel.hidden = panel.id !== rulesId; });
 
-    if (showServer) {
-      window.scrollTo({ top: 0, behavior: instant ? "instant" : "smooth" });
-    } else {
-      const target = window.matchMedia("(max-width: 800px)").matches
-        ? $(".docs-sidebar")
-        : document.getElementById(type === "guide" ? guideId : rulesId);
-      target?.scrollIntoView({ behavior: instant ? "instant" : "smooth", block: "start" });
-    }
+    setMenu(false);
+    $$(".topbar [data-feed]").forEach(link => {
+      if (link.dataset.feed === type) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    // The chosen article always begins directly below the compact header.
+    window.scrollTo({ top: 0, behavior: instant || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     $$(".docs-sidebar a").forEach((link) => {
       const active = link.getAttribute("href") === `#${type === "guide" ? guideId : rulesId}` && !showServer;
       link.classList.toggle("is-active", active);
@@ -426,6 +457,9 @@
   let timer;
   let finishSlide;
   let indicatorMotion;
+  let firstVisible = 0;
+  let fullRequest = 0;
+  const controls = gallery.querySelector('.gallery-controls');
   const dotButtons = [];
   const pendingImages = new Map();
   const slideOptions = { duration: 500, easing: 'cubic-bezier(.33,0,.25,1)' };
@@ -435,11 +469,22 @@
   function updateIndicator(animate = false) {
     const button = dotButtons[shown];
     if (!button) return;
+    // Keep an odd-sized window around the current slide on narrow screens.
+    const available = controls.clientWidth - 2 * previousButton.offsetWidth - 16;
+    const count = dotButtons.length * 26 <= available ? dotButtons.length : Math.min(5, dotButtons.length);
+    const first = Math.max(0, Math.min(shown - Math.floor(count / 2), dotButtons.length - count));
+    const focused = document.activeElement;
+    dotButtons.forEach((dot, i) => { dot.hidden = i < first || i >= first + count; });
+    if (dotButtons.includes(focused) && focused.hidden) button.focus({ preventScroll: true });
     const size = 8;
     const left = button.offsetLeft + (button.offsetWidth - size) / 2;
     const top = button.offsetTop + button.offsetHeight / 2;
     const current = getComputedStyle(indicator);
-    const oldLeft = Number.parseFloat(current.left);
+    // When the window shifts, the active dot may stay in the middle.
+    // Start the stretch at the previous slide's position in the new window.
+    const delta = Math.sign(first - firstVisible);
+    firstVisible = first;
+    const oldLeft = delta ? left - delta * button.offsetWidth : Number.parseFloat(current.left);
     const oldTop = Number.parseFloat(current.top);
     const oldWidth = Number.parseFloat(current.width);
     indicatorMotion?.cancel();
@@ -490,6 +535,34 @@
     return result;
   }
 
+  function thumbnail(src) {
+    return /\.(?:avif|jpe?g|png|webp)$/i.test(src)
+      ? src.replace('assets/gallery/', 'assets/gallery/previews/') + '.webp'
+      : src;
+  }
+
+  // Keep the decoded thumbnail visible until the full image is ready.
+  async function showOriginal() {
+    const src = images[shown];
+    if (!viewer.open || !preview || preview.getAttribute('src') === src) return;
+    const id = ++fullRequest;
+    const current = preview;
+    status.hidden = false;
+    status.textContent = 'Загрузка оригинала…';
+    try {
+      const original = await loadImage(src);
+      await Promise.allSettled(current.getAnimations().map(animation => animation.finished));
+      if (id !== fullRequest || !viewer.open || current !== preview) return;
+      original.alt = current.alt;
+      original.className = 'gallery-preview';
+      current.replaceWith(original);
+      preview = original;
+      status.hidden = true;
+    } catch {
+      if (id === fullRequest) status.textContent = 'Оригинал недоступен. Показано превью.';
+    }
+  }
+
   function showFrame(next, target, direction) {
     finishSlide?.();
     const previous = preview;
@@ -526,9 +599,11 @@
     if (loading && target === selected) return;
     selected = target;
     const currentRequest = ++request;
+    fullRequest++;
     if (target === shown) {
       loading = false;
       status.hidden = true;
+      showOriginal();
       scheduleAuto();
       return;
     }
@@ -538,10 +613,19 @@
     status.hidden = false;
     status.textContent = `Загрузка скриншота ${target + 1} из ${images.length}…`;
     try {
-      const next = await loadImage(images[target]);
+      const src = images[target];
+      const small = thumbnail(src);
+      let next;
+      try {
+        next = await loadImage(small);
+      } catch (error) {
+        if (small === src || currentRequest !== request) throw error;
+        next = await loadImage(src);
+      }
       if (currentRequest !== request) return;
       showFrame(next, target, direction);
       status.hidden = true;
+      showOriginal();
     } catch {
       if (currentRequest !== request) return;
       status.textContent = 'Не удалось загрузить скриншот. Попробуйте выбрать его снова или переключиться на другой.';
@@ -570,9 +654,12 @@
     finishSlide?.();
     viewerStage.append(frame);
     viewer.showModal();
+    if (!loading) showOriginal();
     scheduleAuto();
   });
   viewer.addEventListener('close', () => {
+    fullRequest++;
+    if (!loading) status.hidden = true;
     finishSlide?.();
     gallery.insertBefore(frame, gallery.querySelector('.gallery-controls'));
     zoom.focus({ preventScroll: true });
@@ -605,7 +692,7 @@
   }, { passive: true });
 
   if ('ResizeObserver' in window) {
-    new ResizeObserver(() => updateIndicator()).observe(dots);
+    new ResizeObserver(() => updateIndicator()).observe(controls);
   }
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(([entry]) => {
@@ -682,10 +769,14 @@
       }
       days = Math.round((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(cursor.getFullYear(), cursor.getMonth(), cursor.getDate())) / 86400000);
     }
+    document.querySelector(".server-age-clock").hidden = !years && !months && !days;
     [years, months, days].forEach((value, index) => {
       const number = document.getElementById('server-age-' + ids[index]);
       const label = document.getElementById('server-age-' + ids[index] + '-label');
-      if (number) number.textContent = String(value);
+      if (number) {
+        number.textContent = String(value);
+        number.parentElement.hidden = value === 0;
+      }
       if (label) label.textContent = word(value, forms[index]);
     });
   }

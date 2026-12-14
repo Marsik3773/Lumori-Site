@@ -10,7 +10,7 @@
 <link href="assets/site/lumori-planet.png" rel="icon"/>
 <link as="image" href="assets/site/lumori-hero.png" media="(min-width: 921px)" rel="preload"/>
 <link as="image" href="assets/site/mobile/lumori-hero.webp" media="(max-width: 920px)" rel="preload"/>
-<link href="styles.css?v=lumori-discord-links-3" rel="stylesheet"/>
+<link href="styles.css?v=lumori-layout-4" rel="stylesheet"/>
 </head>
 <body>
 <div aria-hidden="true" class="ambient-bg"></div>
@@ -42,39 +42,31 @@
 <small>Minecraft server</small>
 </span>
 </a>
-<nav aria-label="Основная навигация" class="nav">
+<a class="mobile-rules" data-feed="rules" href="#rules">Правила</a>
+<a class="primary-btn header-play-btn" href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer" aria-haspopup="dialog">Играть</a>
+<button type="button" class="menu-toggle" aria-label="Меню" aria-controls="site-nav" aria-expanded="false">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+</button>
+<nav id="site-nav" aria-label="Основная навигация" class="nav">
 <a data-feed="server" href="#server-feed">О сервере</a>
 <a data-feed="guide" href="#guide">Возможности</a>
-<a data-feed="rules" href="#rules"><span class="nav-label-full">Правила сервера</span><span class="nav-label-short">Правила</span></a>
+<a data-feed="rules" href="#rules">Правила</a>
 <a data-link="shop" href="https://lumori.millida.trade/" rel="noopener noreferrer" target="_blank">Магазин</a>
-<a class="nav-map" href="http://map.lumori.su:40138" rel="noopener noreferrer" target="_blank">Онлайн-карта</a>
+<a href="http://map.lumori.su:40138" rel="noopener noreferrer" target="_blank">Онлайн-карта</a>
 </nav>
-<a class="primary-btn header-play-btn" href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer" aria-haspopup="dialog"><span class="header-play-label-full">Начать играть с нами</span><span class="header-play-label-short">Играть</span></a>
 </header>
 <main>
 <div class="site-feed server-feed" id="server-feed">
 <section aria-labelledby="hero-title" class="hero section-shell">
 <div aria-hidden="true" class="hero-backdrop"></div>
 <div class="hero-copy reveal">
-<div class="eyebrow server-status" id="server-status" role="status" aria-live="polite"><span class="spark" aria-hidden="true"></span><span id="server-status-text">Проверяем сервер...</span></div>
+<div class="eyebrow server-status" id="server-status" role="status" aria-live="polite"><span class="spark" aria-hidden="true"></span><span id="server-status-text">Проверяем сервер…</span><span class="server-version">Версия <span id="server-version">26.3</span></span></div>
 <h1 id="hero-title">LUMORI</h1>
-<p class="hero-lead">Ванильный Minecraft-сервер про уютное выживание, живое сообщество и мини-игры, которые будут развиваться вместе с нами.</p>
-<div aria-label="Основная информация" class="tag-row">
-<span class="tag">Выживание</span>
-<span class="tag">Ваниль</span>
-<span class="tag">Мини-игры</span>
-<span class="tag">Города</span>
-<span class="tag">Ивенты</span>
-<span class="tag">Голосовой чат</span>
-<span class="tag">Стримы</span>
-<span class="tag">Без приватов</span>
-</div>
+<p class="hero-lead">Ванильное выживание без приватов. Строй города, открывай магазины и общайся в голосовом чате.</p>
 <div class="hero-server-actions">
-<div aria-label="Версия сервера" class="hero-version">
-<span class="hero-version-label">Версия сервера</span> <strong>26.3</strong>
-</div>
 <button aria-label="Скопировать IP-адрес сервера" class="primary-btn hero-copy-ip" id="copy-ip" type="button">
 <span><small>Скопировать IP</small><strong id="server-ip">mc.lumori.su</strong></span>
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5Q16 3 13 3H6Q3 3 3 6V13Q3 16 5 16"/></svg>
 </button>
 </div>
 </div>
@@ -87,12 +79,11 @@
 <section aria-labelledby="discord-title" class="discord-cta section-shell reveal" id="discord">
 <div class="discord-card">
 <div class="discord-copy">
-<span class="kicker">DISCORD · COMMUNITY</span>
-<h2 id="discord-title">Присоединяйся к нашему Discord-серверу</h2>
-<p>Все важные вещи - в одном месте: анонсы, ивенты, объявления, новости сервера, дружеские посиделки и голосовое общение с игроками Lumori.</p>
+<h2 id="discord-title">Lumori в Discord</h2>
+<p>Узнавай о событиях, ищи компанию для игры и общайся в голосовых каналах.</p>
 <a class="primary-btn discord-join-btn" href="https://discord.gg/dc2WhRhd3e" rel="noopener noreferrer" target="_blank">
 <span aria-hidden="true" class="btn-icon">✦</span>
-<span><small>Discord Lumori</small><strong>Присоединиться</strong></span>
+<strong>Присоединиться</strong>
 </a>
 </div>
 <div class="discord-widget">
@@ -125,9 +116,7 @@
     <div class="server-age-heading"><span class="kicker">НАША ИСТОРИЯ</span><h2 id="server-age-title">Lumori растёт вместе с вами</h2><p>С момента открытия сервера · 2 октября 2026 года</p></div>
     <div class="server-age-clock" role="timer" aria-label="Время с момента открытия сервера">
       <div class="server-age-unit"><strong id="server-age-years">0</strong><span id="server-age-years-label">лет</span></div>
-      <span class="server-age-separator" aria-hidden="true">·</span>
       <div class="server-age-unit"><strong id="server-age-months">0</strong><span id="server-age-months-label">месяцев</span></div>
-      <span class="server-age-separator" aria-hidden="true">·</span>
       <div class="server-age-unit"><strong id="server-age-days">0</strong><span id="server-age-days-label">дней</span></div>
     </div>
   </div>
@@ -216,7 +205,7 @@
 <p>Там, где хорошие люди, тёплые стримы и мир, который мы строим вместе.</p>
 </div>
 <button class="primary-btn join-ip" id="copy-ip-bottom" type="button">
-<span aria-hidden="true" class="btn-icon">⧉</span>
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5Q16 3 13 3H6Q3 3 3 6V13Q3 16 5 16"/></svg>
 <span><small>Скопировать IP</small><strong id="server-ip-bottom">mc.lumori.su</strong></span>
 </button>
 </div>
@@ -276,18 +265,7 @@
 <figure class="docs-recipe"><img src="assets/site/light-block-recipe.png" width="249" height="135" alt="Рецепт блока света: пыль светокамня в верхней центральной ячейке, кварц по краям среднего ряда, факел в центре" loading="lazy"/><figcaption>Пыль светокамня сверху; кварц, факел, кварц — в среднем ряду.</figcaption></figure>
 <p class="docs-note">Наличие рецепта на работающем сервере пока не подтверждено. Если крафт не срабатывает, сообщите администрации в <a href="https://discord.gg/dc2WhRhd3e" target="_blank" rel="noopener noreferrer">Discord</a>.</p></article>
 </section>
-<section aria-labelledby="rules-title" class="rules reveal" id="rules">
-<div class="section-heading">
-<div>
-<h2 id="rules-title">Свод правил</h2>
-</div>
-<div class="rules-discord-box">
-<p>Все обновления и актуальная версия публикуются в Discord-канале сервера.</p>
-<a class="primary-btn" href="https://discord.com/channels/1509958866861953167/1515509602559594506" rel="noopener noreferrer" target="_blank">
-<span>Перейти в Discord</span>
-</a>
-</div>
-</div>
+<section aria-label="Свод правил" class="rules reveal" id="rules">
 <div class="rules-content" id="rules-content">
 <!-- RULES:START -->
 <p class="rule-text">Добро пожаловать в Lumori! Здесь можно строить, исследовать мир, торговать, создавать города и проводить время с другими игроками. Чтобы всем было комфортно, просим соблюдать следующие правила.</p>
@@ -669,6 +647,7 @@
 <p class="rule-text">Играйте честно, уважайте других игроков и берегите мир Lumori!</p>
 <!-- RULES:END -->
 </div>
+<a class="rules-updates" href="https://discord.com/channels/1509958866861953167/1515509602559594506" rel="noopener noreferrer" target="_blank">Обновления правил в Discord <svg class="chevron chevron-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg></a>
 </section>
 </div>
 </div>
@@ -694,19 +673,19 @@
 </div>
 <nav class="play-progress" aria-label="Шаги подключения">
 <button type="button" class="play-stage" data-play-step="0" aria-current="step"><span>1</span> Сервер</button>
-<button type="button" class="play-stage" data-play-step="1"><span>2</span> Код в Discord</button>
+<button type="button" class="play-stage" data-play-step="1"><span>2</span> Код</button>
 <button type="button" class="play-stage" data-play-step="2"><span>3</span> Вход</button>
 </nav>
 <div class="play-steps">
 <section class="play-step" aria-labelledby="play-server-title">
 <h3 id="play-server-title" tabindex="-1">Добавь Lumori в Minecraft</h3>
 <div class="play-editions" role="group" aria-label="Издание Minecraft">
-<button type="button" data-edition="java" aria-pressed="true">Java Edition</button>
-<button type="button" data-edition="bedrock" aria-pressed="false">Bedrock Edition</button>
+<button type="button" data-edition="java" aria-pressed="true">Java<span> Edition</span></button>
+<button type="button" data-edition="bedrock" aria-pressed="false">Bedrock<span> Edition</span></button>
 </div>
 <p id="play-java-route" class="play-route"><strong>Сетевая игра</strong> <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg> <strong>Добавить сервер</strong></p>
 <p id="play-bedrock-route" class="play-route" hidden><strong>Играть</strong> <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg> <strong>Серверы</strong> <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19"/></svg> <strong>Добавить сервер</strong></p>
-<p>Назови сервер <strong>Lumori</strong> и введи данные:</p>
+<p>Название сервера — <strong>Lumori</strong>.</p>
 <div class="play-addresses">
 <div class="play-address-field">
 <div class="play-address-value"><span>Адрес</span><strong id="play-ip">mc.lumori.su</strong></div>
@@ -718,7 +697,7 @@
 </div>
 </div>
 <div class="play-copy-status" id="play-copy-status" role="status"></div>
-<p>Сохрани сервер и подключись, чтобы получить код.</p>
+<p>Подключись к серверу, чтобы получить код.</p>
 </section>
 <section class="play-step" aria-labelledby="play-code-title" hidden>
 <h3 id="play-code-title" tabindex="-1">Привяжи Discord</h3>
@@ -750,6 +729,6 @@
 </dialog>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
 <script src="config.js"></script>
-<script src="script.js?v=lumori-join-viewer-1"></script>
+<script src="script.js?v=lumori-layout-4"></script>
 </body>
 </html>
