@@ -158,12 +158,12 @@
 
 | Запрещено | Разрешено |
 | --- | --- |
-| X-Ray | Xaero’s Minimap |
-| KillAura | Xaero’s World Map |
+| X-Ray | Мини-карты |
+| KillAura | Карты мира |
 | MultiAura | Оптимизационные моды |
 | MobAura | AutoClicker |
 | Reach | Freecam (без прохождения и просмотра сквозь блоки) |
-| HitBox |  |
+| HitBox | Fullbright |
 | ChestESP |  |
 | SeedCracker |  |
 | Baritone |  |
@@ -186,7 +186,6 @@
 | Jetpack |  |
 | ElytraFly |  |
 | Speed |  |
-| Jesus |  |
 | NoFall |  |
 | Step |  |
 | AntiVoid |  |
