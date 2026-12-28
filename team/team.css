@@ -1,0 +1,29 @@
+/* Dedicated recruitment page; no rules apply on other pages. */
+.team-page .team-topbar { display:flex; align-items:center; justify-content:space-between; }
+.team-topbar nav { display:flex; gap:clamp(.25rem,2vw,1.1rem); }
+.team-topbar nav a { display:flex; align-items:center; min-height:44px; padding:.45rem .65rem; border-radius:var(--button-radius); color:var(--muted); font-weight:700; }
+.team-topbar nav a:hover { background:#ffffff0c; color:var(--text); }
+.recruitment { width:min(960px,calc(100% - 32px)); padding-block:clamp(1.4rem,4vw,3.6rem) 3.3rem; }
+.team-intro { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:clamp(1.35rem,5vw,3.5rem); margin-bottom:1rem; border:1px solid var(--line); border-radius:var(--radius-xl); background:radial-gradient(ellipse at right top,#79435d55,transparent 60%),var(--panel-strong); box-shadow:var(--shadow); }
+.team-intro h1 { margin:.5rem 0 .75rem; font-size:clamp(2rem,5.4vw,4rem); line-height:1.04; letter-spacing:-.04em; }
+.team-intro p,.team-form-bar p { margin:0; color:var(--muted); font-size:1rem; line-height:1.5; }
+.team-intro p { max-width:55ch; }
+.team-intro picture { flex:0 0 auto; }
+.team-intro img { display:block; width:clamp(4rem,10vw,8.5rem); height:auto; }
+.team-form { border:1px solid var(--line); border-radius:var(--radius-lg); overflow:hidden; background:var(--panel-strong); }
+.team-form-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding:clamp(1.1rem,3vw,2rem); }
+.team-form-bar h2 { margin:0 0 .3rem; font-size:clamp(1.4rem,3vw,2rem); }
+.team-form-bar p { max-width:48ch; }
+.team-form-bar .ghost-btn { min-height:44px; padding:.65rem 1rem; text-align:center; }
+.team-form iframe { display:block; width:100%; height:80vh; height:80svh; min-height:420px; max-height:1100px; border:0; background:#faf6f7; }
+.team-page a:focus-visible { outline:3px solid var(--pink); outline-offset:3px; }
+.team-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+@media (max-width:640px) {
+  .team-page .recruitment { width:calc(100% - 20px); }
+  .team-intro { border-radius:20px; }
+  .team-intro picture { display:none; }
+  .team-form { border-radius:20px; }
+  .team-form-bar { align-items:flex-start; }
+  .team-form-bar .ghost-btn { justify-self:start; }
+  .team-form iframe { min-height:360px; }
+}

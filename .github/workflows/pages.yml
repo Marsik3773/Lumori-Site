@@ -25,7 +25,7 @@ jobs:
           cp index.html styles.css script.js config.js rules.md CNAME _site/
           node scripts/render-rules.mjs _site
           cp -R assets _site/
-          cp -R ds _site/
+          cp -R ds team _site/
           node scripts/generate-gallery-manifest.mjs _site/assets/gallery
       - uses: actions/upload-pages-artifact@v4
         with:
